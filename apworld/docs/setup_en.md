@@ -3,8 +3,8 @@
 ## Expected software
 
 - [Archipelago](https://github.com/ArchipelagoMW/Archipelago/releases/latest)
-- [ringracers.apworld](https://github.com/TehRealSalt/RingRacersAP/releases/latest)
-- [Ring Racers AP client](https://github.com/TehRealSalt/RingRacersAP/releases/latest)
+- [ringracers.apworld](https://codeberg.org/TehRealSalt/RingRacersAP/releases)
+- [Ring Racers AP client](https://codeberg.org/TehRealSalt/RingRacersAP/releases)
 
 ## Getting started
 
