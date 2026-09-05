@@ -6,12 +6,6 @@ on:
       label:
         required: true
         type: string
-      os:
-        required: true
-        type: string
-      shell:
-        required: true
-        type: string
       cmake_preset:
         required: true
         type: string
@@ -25,10 +19,10 @@ on:
 jobs:
   build-game:
     name: ${{ inputs.label }}
-    runs-on: ${{ inputs.os }}
+    runs-on: dogbox
     defaults:
       run:
-        shell: ${{ inputs.shell }}
+        shell: bash
 
     steps:
       - name: Checkout
@@ -37,34 +31,13 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - name: Windows MSYS2 setup
-        if: inputs.os == 'windows-latest'
-        uses: msys2/setup-msys2@v2
-        with:
-          msystem: mingw32
-          update: true
-          install: >-
-            mingw-w64-i686-cmake
-            mingw-w64-i686-ninja
-            mingw-w64-i686-gcc
-            git
-            zip
-
-      - name: Linux dependencies
-        if: inputs.os == 'ubuntu-latest'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake ninja-build build-essential \
-            curl zip nasm autoconf automake libtool pkg-config \
-            libtool-bin libltdl-dev m4
-
       - name: vcpkg bootstrap cache
         uses: actions/cache@v5
         id: vcpkg-bootstrap-cache
         with:
           path: ${{ github.workspace }}/vcpkg
-          key: vcpkg-bootstrap-${{ runner.os }}-${{ hashFiles('vcpkg.json') }}
-          restore-keys: vcpkg-bootstrap-${{ runner.os }}-
+          key: vcpkg-bootstrap-${{ inputs.label }}-${{ hashFiles('vcpkg.json') }}
+          restore-keys: vcpkg-bootstrap-${{ inputs.label }}-
 
       - name: vcpkg bootstrap
         if: steps.vcpkg-bootstrap-cache.outputs.cache-hit != 'true'
@@ -92,16 +65,10 @@ jobs:
         id: vcpkg-binary-cache
         with:
           path: ${{ env.VCPKG_BINARY_CACHE_PATH }}
-          key: vcpkg-binary-${{ runner.os }}-${{ inputs.cmake_preset }}-${{ hashFiles('vcpkg.json') }}
+          key: vcpkg-binary-${{ inputs.label }}-${{ inputs.cmake_preset }}-${{ hashFiles('vcpkg.json') }}
           restore-keys: |
-            vcpkg-binary-${{ runner.os }}-${{ inputs.cmake_preset }}-
-            vcpkg-binary-${{ runner.os }}-
-
-      - name: Fix CRLF # Thank you Windows
-        if: inputs.os == 'windows-latest'
-        run: |
-          git config core.autocrlf false
-          git reset --hard
+            vcpkg-binary-${{ inputs.label }}-${{ inputs.cmake_preset }}-
+            vcpkg-binary-${{ inputs.label }}-
 
       - name: Configure
         run: |
@@ -112,11 +79,11 @@ jobs:
           cmake --preset ${{ inputs.cmake_preset }} $CONFIGURE_EXTRA
 
       - name: Build
-        run: cmake --build --preset ${{ inputs.cmake_preset }} -j
+        run: cmake --build --preset ${{ inputs.cmake_preset }} --parallel 2
 
       - name: Upload
         if: ${{ inputs.upload }}
-        uses: actions/upload-artifact@v6
+        uses: https://data.forgejo.org/forgejo/upload-artifact@v5
         with:
           name: ${{ inputs.label }}
           path: build/${{ inputs.cmake_preset }}/bin/

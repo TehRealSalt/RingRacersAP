@@ -111,6 +111,13 @@
 			}
 		},
 		{
+			"name": "__mingw-cross-compile",
+			"hidden": true,
+			"cacheVariables": {
+				"CMAKE_SYSTEM_NAME": "Windows"
+			}
+		},
+		{
 			"name": "__x64-windows",
 			"hidden": true,
 			"cacheVariables": {
@@ -215,6 +222,31 @@
 		},
 
 		{
+			"name": "ninja-x86_mingw_static_vcpkg_cross-debug",
+			"hidden": false,
+			"binaryDir": "build/${presetName}",
+			"inherits": [ "__debug", "__compiler-mingw-w64-i686", "__ninja", "__vcpkg-toolchain", "__mingw-static", "__mingw-cross-compile" ]
+		},
+		{
+			"name": "ninja-x86_mingw_static_vcpkg_cross-develop",
+			"hidden": false,
+			"binaryDir": "build/${presetName}",
+			"inherits": [ "__develop", "__compiler-mingw-w64-i686", "__ninja", "__vcpkg-toolchain", "__mingw-static", "__mingw-cross-compile" ]
+		},
+		{
+			"name": "ninja-x86_mingw_static_vcpkg_cross-release",
+			"hidden": false,
+			"binaryDir": "build/${presetName}",
+			"inherits": [ "__release", "__compiler-mingw-w64-i686", "__ninja", "__vcpkg-toolchain", "__mingw-static", "__mingw-cross-compile" ]
+		},
+		{
+			"name": "ninja-x86_mingw_static_vcpkg_cross-testers",
+			"hidden": false,
+			"binaryDir": "build/${presetName}",
+			"inherits": [ "__testers", "__compiler-mingw-w64-i686", "__ninja", "__vcpkg-toolchain", "__mingw-static", "__mingw-cross-compile" ]
+		},
+
+		{
 			"name": "ninja-x64_windows_vcpkg-debug",
 			"hidden": false,
 			"binaryDir": "${sourceDir}/build/${presetName}",
@@ -312,6 +344,22 @@
 		{
 			"name": "ninja-x86_mingw_static_vcpkg-testers",
 			"configurePreset": "ninja-x86_mingw_static_vcpkg-testers"
+		},
+		{
+			"name": "ninja-x86_mingw_static_vcpkg_cross-debug",
+			"configurePreset": "ninja-x86_mingw_static_vcpkg_cross-debug"
+		},
+		{
+			"name": "ninja-x86_mingw_static_vcpkg_cross-develop",
+			"configurePreset": "ninja-x86_mingw_static_vcpkg_cross-develop"
+		},
+		{
+			"name": "ninja-x86_mingw_static_vcpkg_cross-release",
+			"configurePreset": "ninja-x86_mingw_static_vcpkg_cross-release"
+		},
+		{
+			"name": "ninja-x86_mingw_static_vcpkg_cross-testers",
+			"configurePreset": "ninja-x86_mingw_static_vcpkg_cross-testers"
 		},
 		{
 			"name": "ninja-x64_windows_vcpkg-debug",

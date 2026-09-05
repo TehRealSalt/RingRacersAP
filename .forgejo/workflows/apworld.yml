@@ -6,7 +6,10 @@ on:
 jobs:
   build-apworld:
     name: APWorld
-    runs-on: ubuntu-latest
+    # At the time of writing, this job takes ~2min on codeberg's runners
+    # That's a little too close for comfort for my tastes for -tiny's limit,
+    # so lets use -small for now
+    runs-on: codeberg-small-lazy
     defaults:
       run:
         shell: bash
@@ -18,14 +21,19 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build build-essential zip
+
       - name: Configure
         run: cmake -B build -DRRAP_BUILD_APWORLD=ON -DRRAP_BUILD_GAME=OFF
 
       - name: Build
-        run: cmake --build build --target rrap_apworld
+        run: cmake --build build --target rrap_apworld --parallel 2
 
       - name: Upload
-        uses: actions/upload-artifact@v6
+        uses: https://data.forgejo.org/forgejo/upload-artifact@v4
         with:
           name: APWorld
           path: build/bin/ringracers.apworld

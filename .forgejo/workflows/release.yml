@@ -1,0 +1,74 @@
+name: Release
+
+on:
+  workflow_call:
+
+jobs:
+  release:
+    name: Release
+    runs-on: dogbox
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Get Windows
+        uses: https://data.forgejo.org/forgejo/download-artifact@v7
+        with:
+          name: Windows
+          path: build/windows/
+
+      - name: Get Flatpak
+        uses: https://data.forgejo.org/forgejo/download-artifact@v7
+        with:
+          name: Flatpak
+          path: build/flatpak/
+
+      - name: Get APWorld
+        uses: https://data.forgejo.org/forgejo/download-artifact@v7
+        with:
+          name: APWorld
+          path: build/apworld/
+
+      - name: Package Windows
+        env:
+          RR_TAG: v2.4
+          DRMINGW_TAG: 0.9.13
+        run: |
+          mkdir -p build/artifacts
+
+          curl --fail --retry 3 --location \
+            --output build/artifacts/rr_assets.zip \
+            "https://github.com/KartKrewDev/RingRacers/releases/download/${RR_TAG}/Dr.Robotnik.s-Ring-Racers-${RR_TAG}-Assets.zip"
+          unzip build/artifacts/rr_assets.zip -d build/windows/
+
+          curl --fail --retry 3 --location \
+            --output build/artifacts/drmingw_dlls.7z \
+            "https://github.com/jrfonseca/drmingw/releases/download/${DRMINGW_TAG}/drmingw-${DRMINGW_TAG}-win32.7z"
+
+          7z x build/artifacts/drmingw_dlls.7z -obuild/drmingw/
+          mv build/drmingw/*/bin/{exchndl.dll,mgwhelp.dll} build/windows/
+
+          cd build/windows
+          zip -r ringracers-ap.zip .
+
+      - name: Staging
+        run: |
+          mkdir release
+          mv build/windows/ringracers-ap.zip release
+          mv build/flatpak/ringracers-ap.flatpak release
+          mv build/apworld/ringracers.apworld release
+
+      - name: Release
+        uses: actions/forgejo-release@v2
+        with:
+          direction: upload
+          release-dir: release
+          prerelease: true # Remove this line for v1.0.0
+
+      - name: List
+        if: always()
+        run: |
+          git status
+          cd build
+          pwd
+          ls -R .

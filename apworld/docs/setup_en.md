@@ -58,7 +58,7 @@ Once the room is up, all you need to do left is to connect and start playing.
 1. Set up [Flatpak](https://flatpak.org/setup/) for your system, if you haven't already.
 2. Download `ringracers.flatpak`.
 3. In your terminal, enter `flatpak install --user [path to ringracers.flatpak]`.
-4. Run it as you would any other application installed to your system, or by entering `flatpak run io.github.TehRealSalt.RingRacersAP` into your terminal.
+4. Run it as you would any other application installed to your system, or by entering `flatpak run page.codeberg.TehRealSalt.RingRacersAP` into your terminal.
 
 ### Connect to a room
 
