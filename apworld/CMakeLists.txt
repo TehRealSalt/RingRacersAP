@@ -90,6 +90,11 @@ if(RRAP_BUILD_APWORLD)
 			"${CMAKE_BINARY_DIR}/apworld/version.py"
 			@ONLY
 		)
+		configure_file(
+			"${RRAP_APWORLD_SOURCE_PATH}/archipelago.json.in"
+			"${CMAKE_BINARY_DIR}/apworld/archipelago.json"
+			@ONLY
+		)
 
 		parse_apignore(
 			ROOT "${RRAP_APWORLD_SOURCE_PATH}"
@@ -126,6 +131,10 @@ if(RRAP_BUILD_APWORLD)
 		list(
 			APPEND FILE_COMMANDS
 			COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_BINARY_DIR}/apworld/version.py" "${RRAP_APWORLD_STAGING_PATH}/ringracers/version.py"
+		)
+		list(
+			APPEND FILE_COMMANDS
+			COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_BINARY_DIR}/apworld/archipelago.json" "${RRAP_APWORLD_STAGING_PATH}/ringracers/archipelago.json"
 		)
 
 		add_custom_command(

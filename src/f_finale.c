@@ -1140,7 +1140,7 @@ boolean F_IntroResponder(event_t *event)
 				break;
 			case KEY_LEFTARROW:
 				AdvanceSkipSequences(4);
-				break;					
+				break;
 		}
 	}
 
@@ -1901,7 +1901,7 @@ void F_VersionDrawer(void)
 
 #else // Regular build
 		// [RRAP]
-		addtext(trans, va("AP %s", comptag));
+		addtext(trans, va("AP v%s", comptag));
 #endif
 
 		if (compuncommitted)

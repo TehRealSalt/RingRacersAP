@@ -5193,7 +5193,7 @@ static void Command_Version_f(void)
 	CONS_Printf("\n");
 
 	// [RRAP]
-	CONS_Printf("Ring Racers AP %s\n", comptag);
+	CONS_Printf("Ring Racers AP v%s\n", comptag);
 }
 
 #ifdef UPDATE_ALERT

@@ -1495,7 +1495,7 @@ static SDL_bool Impl_CreateWindow(SDL_bool fullscreen)
 	// Create a window
 	// [RRAP]
 	window = SDL_CreateWindow(
-		va("Dr. Robotnik's Ring Racers - Archipelago %s", comptag),
+		va("Dr. Robotnik's Ring Racers - Archipelago v%s", comptag),
 		SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
 		realwidth, realheight, flags
 	);
