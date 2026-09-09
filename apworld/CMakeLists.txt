@@ -147,14 +147,22 @@ if(RRAP_BUILD_APWORLD)
 	endif()
 
 	git_latest_tag(RRAP_TAG)
+
+	file(GLOB_RECURSE APWORLD_FILES
+		CONFIGURE_DEPENDS
+		LIST_DIRECTORIES true
+		"${CMAKE_CURRENT_SOURCE_DIR}/*"
+	)
+
 	configure_file(
 		"${CMAKE_CURRENT_SOURCE_DIR}/version.py.in"
-		"${RRAP_APWORLD_STAGED_PATH}/version.py"
+		"${CMAKE_CURRENT_BINARY_DIR}/version.py"
 		@ONLY
 	)
+
 	configure_file(
 		"${CMAKE_CURRENT_SOURCE_DIR}/archipelago.json.in"
-		"${RRAP_APWORLD_STAGED_PATH}/archipelago.json"
+		"${CMAKE_CURRENT_BINARY_DIR}/archipelago.json"
 		@ONLY
 	)
 
@@ -162,20 +170,25 @@ if(RRAP_BUILD_APWORLD)
 		VERBATIM
 		OUTPUT "${RRAP_APWORLD_ARTIFACT_WORLD}" "${RRAP_APWORLD_ARTIFACT_TEMPLATE}"
 		WORKING_DIRECTORY "${RRAP_ARCHIPELAGO_SOURCE_PATH}"
-		DEPENDS "${RRAP_APWORLD_STAGED_PATH}/version.py" "${RRAP_APWORLD_STAGED_PATH}/archipelago.json"
+		DEPENDS ${APWORLD_FILES}
 		COMMENT "Building ringracers.apworld & ${RRAP_APWORLD_GAME_NAME}.yaml"
 
-		# copy apworld folder into staging
+		# reset staging to source apworld folder
+		COMMAND "${CMAKE_COMMAND}" -E rm -rf "${RRAP_APWORLD_STAGED_PATH}"
 		COMMAND "${CMAKE_COMMAND}" -E make_directory "${RRAP_APWORLD_STAGED_PATH}"
 		COMMAND "${CMAKE_COMMAND}" -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}" "${RRAP_APWORLD_STAGED_PATH}"
 
-		# copy staging folder to our personal AP source
+		# copy configure'd files into staging
+		COMMAND "${CMAKE_COMMAND}" -E copy ${CMAKE_CURRENT_BINARY_DIR}/version.py "${RRAP_APWORLD_STAGED_PATH}/version.py"
+		COMMAND "${CMAKE_COMMAND}" -E copy ${CMAKE_CURRENT_BINARY_DIR}/archipelago.json "${RRAP_APWORLD_STAGED_PATH}/archipelago.json"
+
+		# copy staging to AP source
 		COMMAND "${CMAKE_COMMAND}" -E make_directory "${RRAP_APWORLD_AP_INPUT_PATH}"
 		COMMAND "${CMAKE_COMMAND}" -E copy_directory "${RRAP_APWORLD_STAGED_PATH}" "${RRAP_APWORLD_AP_INPUT_PATH}"
 
 		# exec AP tasks
 		COMMAND "${Python3_EXECUTABLE}" "${RRAP_APWORLD_AP_UPDATE}" --yes
-		COMMAND "${Python3_EXECUTABLE}" "${RRAP_APWORLD_AP_LAUNCHER}" "Build APWorlds" -- ${RRAP_APWORLD_GAME_NAME}
+		COMMAND "${Python3_EXECUTABLE}" "${RRAP_APWORLD_AP_LAUNCHER}" "Build APWorlds" -- ${RRAP_APWORLD_GAME_NAME} # 0.6.7 doesn't support --skip_open_folder
 		COMMAND "${Python3_EXECUTABLE}" "${RRAP_APWORLD_AP_LAUNCHER}" "Generate Template Options" -- --skip_open_folder
 
 		# copy generated stuff back over
