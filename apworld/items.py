@@ -38,41 +38,6 @@ CHALLENGE_FOLLOWERS = [
     "Follower: Has Bean",
 ]
 
-ORDERED_CUP_LIST = [
-    "Ring Cup Access",
-    "Sneaker Cup Access",
-    "Spring Cup Access",
-    "Barrier Cup Access",
-    "Invincible Cup Access",
-    "Emerald Cup Access",
-    "Extra Cup Access",
-    "S.P.B. Cup Access",
-    "Rocket Cup Access",
-    "Aqua Cup Access",
-    "Lightning Cup Access",
-    "Flame Cup Access",
-    "Super Cup Access",
-    "Egg Cup Access",
-
-    "Goggles Cup Access",
-    "Timer Cup Access",
-    "Grow Cup Access",
-    "Chao Cup Access",
-    "Wing Cup Access",
-    "Mega Cup Access",
-    "Phantom Cup Access",
-    "Flash Cup Access",
-    "Swap Cup Access",
-    "Shrink Cup Access",
-    "Bomb Cup Access",
-    "Power Cup Access",
-    "Genesis Cup Access",
-    "Skate Cup Access",
-
-    "Recycle A Cup Access",
-    "Recycle B Cup Access",
-]
-
 def create_all_items(world: RingRacersWorld) -> None:
     logging.debug('RingRacers:: Creating items...')
 
@@ -147,7 +112,7 @@ def create_all_items(world: RingRacersWorld) -> None:
     starting_cup_pool: list[Item] = []
 
     progressive_cups_left: int = world.options.progressive_cups.value
-    for cup_name in ORDERED_CUP_LIST:
+    for cup_name in world.progressive_item_mapping["Progressive Cup Access"]:
         if progressive_cups_left > 0:
             starting_cup_pool.append(world.create_item("Progressive Cup Access"))
             progressive_cups_left -= 1
@@ -185,7 +150,7 @@ def create_all_items(world: RingRacersWorld) -> None:
     #
     color_pool: list[Item] = []
     for color_name in world.item_name_groups["Spray Cans"]:
-        color_pool.append(world.create_item(color_name)) 
+        color_pool.append(world.create_item(color_name))
 
     if locations.location_name_allowed(world, "Challenge - Driver: Gum"):
         required_percent = group_percent_to_count(75, "Spray Cans")
@@ -202,7 +167,7 @@ def create_all_items(world: RingRacersWorld) -> None:
     #
     music_pool: list[Item] = []
     for music_name in world.item_name_groups["Alt. Music"]:
-        music_pool.append(world.create_item(music_name)) 
+        music_pool.append(world.create_item(music_name))
 
     if locations.location_name_allowed(world, "Challenge - Sound Test"):
         required_percent = group_percent_to_count(25, "Alt. Music")
@@ -230,7 +195,7 @@ def create_all_items(world: RingRacersWorld) -> None:
     item_pool.append(world.create_item("Encore Mode"))
     item_pool.append(world.create_item("SPB Attack Mode"))
 
-    for _ in range(2):
+    for _ in world.progressive_item_mapping["Progressive Difficulty"]:
         item_pool.append(world.create_item("Progressive Difficulty"))
 
     filler_pool.append(world.create_item("Sound Test"))

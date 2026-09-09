@@ -157,14 +157,16 @@ public:
 	UINT16 chao_key_count() const { return _chao_key_count; }
 
 	srb2::String label() const { return _label; }
-	srb2::String display_icon() const { return _display_icon; }
-	UINT16 display_color() const { return _display_color; }
 
 	void update_children();
 	void update_from_parent(INT64 parent_id, UINT32 count);
+	const rrap_item_t &get_latest_progressive() const;
 
 	UINT32 received(bool recurse = false) const;
+
 	INT32 display_type(bool recurse = false) const;
+	srb2::String display_icon(bool recurse = false) const;
+	UINT16 display_color(bool recurse = false) const;
 
 	void receive()
 	{

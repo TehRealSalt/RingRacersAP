@@ -30,6 +30,8 @@ class RingRacersWorld(World):
     location_name_groups = jsondata.location_name_groups
     item_name_groups = jsondata.item_name_groups
 
+    progressive_item_mapping = jsondata.progressive_item_mapping
+
     origin_region_name = "Menu"
     topology_present = True
 
@@ -75,6 +77,22 @@ class RingRacersWorld(World):
 
     def create_item(self, name: str) -> items.RingRacersItem:
         return items.create_rr_item(self, name)
+
+
+    def collect_item(self, state, base_item, remove=False):
+        if base_item.advancement and base_item.name in self.progressive_item_mapping:
+            progressive_list = self.progressive_item_mapping[base_item.name]
+
+            if remove:
+                for item_name in reversed(progressive_list):
+                    if state.has(item_name, base_item.player):
+                        return item_name
+            else:
+                for item_name in progressive_list:
+                    if not state.has(item_name, base_item.player):
+                        return item_name
+
+        return super(RingRacersWorld, self).collect_item(state, base_item, remove)
 
 
     def get_filler_item_name(self) -> str:

@@ -127,7 +127,7 @@ class PrisonEggCDs(Toggle):
 class GumChallenge(Toggle):
     """
     Forcefully include Gum's Challenge. Does nothing if Challenges are off.
-    
+
     This will turn many Spray Cans from filler into progression items, only for a single check. Enable at your own risk!
     """
 
@@ -138,7 +138,7 @@ class GumChallenge(Toggle):
 class SoundTestChallenge(Toggle):
     """
     Include Sound Test's Challenge. Does nothing if Challenges are off.
-    
+
     This will turn some Alt. Music from filler into progression items, only for a single check. Enable at your own risk!
     """
 

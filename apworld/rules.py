@@ -45,87 +45,47 @@ def can_reach_sealed_star(state: CollectionState, player: int) -> bool:
 
 
 def have_all_cups(state: CollectionState, player: int) -> bool:
-    # (This is the perfect example of why this needs to move to Rule Builder...)
-    all_cup_items = []
-
-    progressive_cup_count: int = state.multiworld.worlds[player].options.progressive_cups.value
-    for cup_name in items.ORDERED_CUP_LIST:
-        if progressive_cup_count > 0:
-            all_cup_items.append("Progressive Cup Access")
-            progressive_cup_count -= 1
-        else:
-            all_cup_items.append(cup_name)
-
-    return state.has_all(all_cup_items, player)
+    world: RingRacersWorld = state.multiworld.worlds[player]
+    return state.has_all(world.progressive_item_mapping["Progressive Cup Access"], player)
 
 
 def have_all_maps_but_test_run(state: CollectionState, player: int) -> bool:
     all_access_items = []
 
-    progressive_cup_count: int = state.multiworld.worlds[player].options.progressive_cups.value
-    for cup_name in items.ORDERED_CUP_LIST:
-        if progressive_cup_count > 0:
-            all_access_items.append("Progressive Cup Access")
-            progressive_cup_count -= 1
-        else:
-            all_access_items.append(cup_name)
-
-    all_access_items += list(state.multiworld.worlds[player].item_name_groups["Maps"])
+    world: RingRacersWorld = state.multiworld.worlds[player]
+    all_access_items += world.progressive_item_mapping["Progressive Cup Access"]
+    all_access_items += list(world.item_name_groups["Maps"])
     all_access_items.remove("Test Run Access")
 
     return state.has_all(all_access_items, player)
 
 
 def have_ordered_cups(state: CollectionState, player: int, cup_count: int) -> bool:
-    access_items = []
-
-    progressive_cup_count: int = state.multiworld.worlds[player].options.progressive_cups.value
-    for i in range(cup_count):
-        cup_name = items.ORDERED_CUP_LIST[i]
-        if progressive_cup_count > 0:
-            access_items.append("Progressive Cup Access")
-            progressive_cup_count -= 1
-        else:
-            access_items.append(cup_name)
-
-    return state.has_all(access_items, player)
+    world: RingRacersWorld = state.multiworld.worlds[player]
+    return state.has_all(world.progressive_item_mapping["Progressive Cup Access"][:cup_count], player)
 
 
 def can_reach_chaos_emeralds(state: CollectionState, player: int) -> bool:
-    # TODO: Might be better to check the reachability of the Sealed Star regions themselves?
+    # TODO: Might be better to check the reachability of the first 7 cups -> Sealed Star entrances themselves?
     return have_ordered_cups(state, player, 7)
 
 
 def can_reach_all_emeralds(state: CollectionState, player: int) -> bool:
+    # TODO: Ditto
     return have_ordered_cups(state, player, 14)
 
 
 def have_cup(state: CollectionState, player: int, cup_name: str) -> bool:
-    if state.has(cup_name, player):
-        return True
-
-    progressive_cup_count: int = state.multiworld.worlds[player].options.progressive_cups.value
-    if progressive_cup_count > 0 and cup_name in items.ORDERED_CUP_LIST:
-        cup_index = items.ORDERED_CUP_LIST.index(cup_name)
-
-        if cup_index < progressive_cup_count and state.has("Progressive Cup Access", player, cup_index + 1):
-            return True
-
-    return False
+    # was doing something different earlier
+    return state.has(cup_name, player)
 
 
 def have_vicious_mode(state: CollectionState, player: int) -> bool:
-    return (
-        state.has("Gear 3 + GP Vicious Mode", player)
-        or state.has("Progressive Difficulty", player, 1)
-    )
+    return state.has("Gear 3 + GP Vicious Mode", player)
 
 
 def have_master_mode(state: CollectionState, player: int) -> bool:
-    return (
-        state.has_all(("Gear 3 + GP Vicious Mode", "GP Master Mode"), player) # Menu flow requires Vicious accessible too
-        or state.has("Progressive Difficulty", player, 2)
-    )
+    return state.has_all(("Gear 3 + GP Vicious Mode", "GP Master Mode"), player) # Menu flow requires Vicious accessible too
 
 
 def enough_medals(state: CollectionState, count: int, player: int) -> bool:

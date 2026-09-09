@@ -399,6 +399,23 @@ rrap_item_t::rrap_item_t(srb2::JsonValue json)
 	}
 }
 
+const rrap_item_t &rrap_item_t::get_latest_progressive() const
+{
+	if (_received > 0 && !_progressive_children.empty())
+	{
+		UINT32 index = std::clamp<UINT32>(_received - 1, 0, _progressive_children.size() - 1);
+
+		INT64 child_id = _progressive_children[index];
+		SRB2_ASSERT(child_id > 0);
+		SRB2_ASSERT(g_ap_item_info.find(child_id) != g_ap_item_info.end());
+
+		rrap_item_t &child = g_ap_item_info[child_id];
+		return child;
+	}
+
+	return *this;
+}
+
 UINT32 rrap_item_t::received(bool recurse) const
 {
 	UINT32 count = _received;
@@ -420,19 +437,32 @@ UINT32 rrap_item_t::received(bool recurse) const
 
 INT32 rrap_item_t::display_type(bool recurse) const
 {
-	if (recurse && !_progressive_children.empty())
+	if (recurse)
 	{
-		UINT32 index = std::clamp<UINT32>(_received - 1, 0, _progressive_children.size() - 1);
-
-		INT64 child_id = _progressive_children[index];
-		SRB2_ASSERT(child_id > 0);
-		SRB2_ASSERT(g_ap_item_info.find(child_id) != g_ap_item_info.end());
-
-		rrap_item_t child = g_ap_item_info[child_id];
-		return child.display_type(false);
+		return get_latest_progressive().display_type(false);
 	}
 
 	return _display_type;
+}
+
+srb2::String rrap_item_t::display_icon(bool recurse) const
+{
+	if (recurse)
+	{
+		return get_latest_progressive().display_icon(false);
+	}
+
+	return _display_icon;
+}
+
+UINT16 rrap_item_t::display_color(bool recurse) const
+{
+	if (recurse)
+	{
+		return get_latest_progressive().display_color(false);
+	}
+
+	return _display_color;
 }
 
 static void RRAP_LoadArchipelagoJSONLump(uint16_t wad_id, lumpnum_t lump_id)
@@ -457,7 +487,7 @@ static void RRAP_LoadArchipelagoJSONLump(uint16_t wad_id, lumpnum_t lump_id)
 				g_ap_location_info.try_emplace(index, location);
 			}
 		}
-		
+
 		if (parsed_obj.find("items") != parsed_obj.end())
 		{
 			srb2::JsonArray items = parsed_obj.at("items").as_array();
@@ -622,7 +652,7 @@ UINT8 RRAP_ItemClassToTextColor(UINT8 item_class)
 	}
 	else if (item_class & AP_CLASSIFICATION_USEFUL)
 	{
-		return 0x84; // bluemap 
+		return 0x84; // bluemap
 	}
 	else if (item_class & AP_CLASSIFICATION_TRAP)
 	{
@@ -644,7 +674,7 @@ UINT8 RRAP_ItemClassToStars(UINT8 item_class)
 	}
 	else if (item_class & AP_CLASSIFICATION_USEFUL)
 	{
-		return 1; 
+		return 1;
 	}
 	else
 	{
@@ -902,7 +932,7 @@ char *RRAP_ItemDisplayIcon(rrap_item_t *item)
 		return nullptr;
 	}
 
-	return Z_StrDup( item->display_icon().c_str() );
+	return Z_StrDup( item->display_icon(true).c_str() );
 }
 
 UINT16 RRAP_ItemDisplayColor(rrap_item_t *item)
@@ -912,7 +942,7 @@ UINT16 RRAP_ItemDisplayColor(rrap_item_t *item)
 		return SKINCOLOR_NONE;
 	}
 
-	return item->display_color();
+	return item->display_color(true);
 }
 
 UINT32 RRAP_CapCharacterWins(UINT32 input)
@@ -1318,7 +1348,7 @@ void RRAP_SanitiseChallengeGrid(void)
 		{
 			continue;
 		}
-	
+
 		if (location.is_big_tile() && seen[id] != 4)
 		{
 			// Probably not enough spots to retrofit.
@@ -1949,7 +1979,7 @@ static void RRAP_UpdateList(srb2::Vector<srb2::String> &input, srb2::JsonArray &
 	input.clear();
 
 	for (auto &val : array)
-	{ 
+	{
 		srb2::String str = val.get<srb2::String>();
 		input.emplace_back(str);
 	}
@@ -1984,7 +2014,7 @@ static void RRAP_DrawConnectionStatus(void)
 	tic_t tick = I_GetTime();
 	int anim_time = ((tick / 4) & 15) + 16;
 	constexpr UINT8 pal_start = 32;
- 
+
 	M_DrawGonerBack();
 
 	M_DrawTextBox(BASEVIDWIDTH/2-128-8, BASEVIDHEIGHT-24-8, 32, 1);
@@ -2180,7 +2210,7 @@ static void Command_AP_BuildDescriptions(void)
 		Z_Free(description_c);
 
 		std::replace(description.begin(), description.end(), '\n', ' ');
-		CONS_Printf("[%d]: \"%s\"\n", id, description.c_str());
+		CONS_Printf("[%li]: \"%s\"\n", id, description.c_str());
 	}
 }
 

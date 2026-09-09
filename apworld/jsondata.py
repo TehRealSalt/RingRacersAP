@@ -6,13 +6,15 @@ import logging
 import pkgutil
 import json
 
-location_name_to_id: Dict[str, int] = {}
-location_name_groups: Dict[str, List[str]] = {}
-location_descriptions: Dict[str, str] = {}
+location_name_to_id: dict[str, int] = {}
+location_name_groups: dict[str, list[str]] = {}
+location_descriptions: dict[str, str] = {}
 
-item_name_to_id: Dict[str, int] = {}
-item_name_groups: Dict[str, List[str]] = {}
-item_descriptions: Dict[str, str] = {}
+item_name_to_id: dict[str, int] = {}
+item_name_groups: dict[str, list[str]] = {}
+item_descriptions: dict[str, str] = {}
+
+progressive_item_mapping: dict[str, list[str]] = {}
 
 rr_item_defs = {}
 rr_location_defs = {}
@@ -27,6 +29,8 @@ def load_all() -> None:
 	# not a terrible loss IMO
 	manifest_data = pkgutil.get_data(__name__, "data/!manifest.json")
 	manifest_json = json.loads(manifest_data)
+
+	progressive_item_id_lists: dict[str, list[int]] = {}
 
 	for file_name in manifest_json["files"]:
 		file_data = pkgutil.get_data(__name__, "data/" + file_name)
@@ -65,6 +69,11 @@ def load_all() -> None:
 				rr_item_defs[name] = item_json
 				item_name_to_id[name] = index
 
+				id_list = item_json.get("progressive_mapping", None)
+				if id_list:
+					assert(name not in progressive_item_id_lists)
+					progressive_item_id_lists[name] = id_list
+
 				group_keys = item_json.get("tags", None)
 				if group_keys:
 					for key in group_keys:
@@ -79,3 +88,9 @@ def load_all() -> None:
 		if maps_json:
 			for index_str, map_json in maps_json.items():
 				rr_map_defs[index_str] = map_json
+
+	# after all files are loaded, make progressive item map
+	for prog_item_name in progressive_item_id_lists:
+		id_list: list[int] = progressive_item_id_lists[prog_item_name]
+		id_to_name = {item_id: name for name, item_id in item_name_to_id.items()}
+		progressive_item_mapping[prog_item_name] = [id_to_name[item_id] for item_id in id_list]
