@@ -58,11 +58,13 @@ jobs:
       - name: Build
         run: cmake --build build --target rrap_apworld
 
-      - name: Upload
+      - name: Upload APWorld
         uses: https://data.forgejo.org/forgejo/upload-artifact@v4
         with:
           name: APWorld
-          path: build/bin/ringracers.apworld
+          path: |
+            build/bin/*.apworld
+            build/bin/*.yaml
 
       - name: List
         if: always()

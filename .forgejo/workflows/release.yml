@@ -54,9 +54,10 @@ jobs:
       - name: Staging
         run: |
           mkdir release
-          mv build/windows/ringracers-ap.zip release
-          mv build/flatpak/ringracers-ap.flatpak release
-          mv build/apworld/ringracers.apworld release
+          mv "build/windows/ringracers-ap.zip" release
+          mv "build/flatpak/ringracers-ap.flatpak" release
+          mv "build/apworld/ringracers.apworld" release
+          mv "build/apworld/Dr. Robotnik's Ring Racers.yaml" release
 
       - name: Release
         uses: actions/forgejo-release@v2
