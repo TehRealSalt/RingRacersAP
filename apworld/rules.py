@@ -45,48 +45,73 @@ def can_reach_sealed_star(state: CollectionState, player: int) -> bool:
 
 
 def have_all_cups(state: CollectionState, player: int) -> bool:
-    return state.has_all(state.multiworld.worlds[player].item_name_groups["Cups"], player)
+    # (This is the perfect example of why this needs to move to Rule Builder...)
+    all_cup_items = []
+
+    progressive_cup_count: int = state.multiworld.worlds[player].options.progressive_cups.value
+    for cup_name in items.ORDERED_CUP_LIST:
+        if progressive_cup_count > 0:
+            all_cup_items.append("Progressive Cup Access")
+            progressive_cup_count -= 1
+        else:
+            all_cup_items.append(cup_name)
+
+    return state.has_all(all_cup_items, player)
 
 
 def have_all_maps_but_test_run(state: CollectionState, player: int) -> bool:
     all_access_items = []
-    all_access_items += list(state.multiworld.worlds[player].item_name_groups["Cups"])
+
+    progressive_cup_count: int = state.multiworld.worlds[player].options.progressive_cups.value
+    for cup_name in items.ORDERED_CUP_LIST:
+        if progressive_cup_count > 0:
+            all_access_items.append("Progressive Cup Access")
+            progressive_cup_count -= 1
+        else:
+            all_access_items.append(cup_name)
+
     all_access_items += list(state.multiworld.worlds[player].item_name_groups["Maps"])
     all_access_items.remove("Test Run Access")
+
     return state.has_all(all_access_items, player)
 
 
+def have_ordered_cups(state: CollectionState, player: int, cup_count: int) -> bool:
+    access_items = []
+
+    progressive_cup_count: int = state.multiworld.worlds[player].options.progressive_cups.value
+    for i in range(cup_count):
+        cup_name = items.ORDERED_CUP_LIST[i]
+        if progressive_cup_count > 0:
+            access_items.append("Progressive Cup Access")
+            progressive_cup_count -= 1
+        else:
+            access_items.append(cup_name)
+
+    return state.has_all(access_items, player)
+
+
 def can_reach_chaos_emeralds(state: CollectionState, player: int) -> bool:
-    # TODO: Is there any case where we need to check reachability of the Sealed Stars themselves?
-    return state.has_all((
-        "Ring Cup Access",
-        "Sneaker Cup Access",
-        "Spring Cup Access",
-        "Barrier Cup Access",
-        "Invincible Cup Access",
-        "Emerald Cup Access",
-        "Extra Cup Access"
-    ), player)
+    # TODO: Might be better to check the reachability of the Sealed Star regions themselves?
+    return have_ordered_cups(state, player, 7)
 
 
 def can_reach_all_emeralds(state: CollectionState, player: int) -> bool:
-    # TODO: Is there any case where we need to check reachability of the Sealed Stars themselves?
-    return state.has_all((
-        "Ring Cup Access",
-        "Sneaker Cup Access",
-        "Spring Cup Access",
-        "Barrier Cup Access",
-        "Invincible Cup Access",
-        "Emerald Cup Access",
-        "Extra Cup Access",
-        "S.P.B. Cup Access",
-        "Rocket Cup Access",
-        "Aqua Cup Access",
-        "Lightning Cup Access",
-        "Flame Cup Access",
-        "Super Cup Access",
-        "Egg Cup Access"
-    ), player)
+    return have_ordered_cups(state, player, 14)
+
+
+def have_cup(state: CollectionState, player: int, cup_name: str) -> bool:
+    if state.has(cup_name, player):
+        return True
+
+    progressive_cup_count: int = state.multiworld.worlds[player].options.progressive_cups.value
+    if progressive_cup_count > 0 and cup_name in items.ORDERED_CUP_LIST:
+        cup_index = items.ORDERED_CUP_LIST.index(cup_name)
+
+        if cup_index < progressive_cup_count and state.has("Progressive Cup Access", player, cup_index + 1):
+            return True
+
+    return False
 
 
 def have_vicious_mode(state: CollectionState, player: int) -> bool:
@@ -110,7 +135,7 @@ def enough_medals(state: CollectionState, count: int, player: int) -> bool:
 def have_all_guest_drivers(state: CollectionState, player: int) -> bool:
     # Not including Trouble Bruin is intentional, but keep an
     # eye on if the main game fixes this issue
-    return state.has_all(( 
+    return state.has_all((
         "Driver: AiAi",
         "Driver: Aigis",
         "Driver: Arle",
@@ -569,7 +594,7 @@ def set_driver_challenge_location_rules(world: RingRacersWorld) -> None:
                 state.has("Driver: Bark", world.player),
             "or"
         )
-        
+
         add_rule(
             world.get_location("Challenge - Driver: Blaze"),
             lambda state:
@@ -1498,37 +1523,37 @@ def set_cup_challenge_location_rules(world: RingRacersWorld) -> None:
     set_rule(
         world.get_location("Challenge - Sneaker Cup"),
         lambda state:
-            state.has("Ring Cup Access", world.player)
+            have_cup(state, world.player, "Ring Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Spring Cup"),
         lambda state:
-            state.has("Sneaker Cup Access", world.player)
+            have_cup(state, world.player, "Sneaker Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Barrier Cup"),
         lambda state:
-            state.has("Spring Cup Access", world.player)
+            have_cup(state, world.player, "Spring Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Invincible Cup"),
         lambda state:
-            state.has("Barrier Cup Access", world.player)
+            have_cup(state, world.player, "Barrier Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Emerald Cup"),
         lambda state:
-            state.has("Invincible Cup Access", world.player)
+            have_cup(state, world.player, "Invincible Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Extra Cup"),
         lambda state:
-            state.has("Emerald Cup Access", world.player)
+            have_cup(state, world.player, "Emerald Cup Access")
             and state.can_reach_region("Sunbeam Paradise: Brakes", world.player)
     )
 
@@ -1538,37 +1563,37 @@ def set_cup_challenge_location_rules(world: RingRacersWorld) -> None:
     set_rule(
         world.get_location("Challenge - S.P.B. Cup"),
         lambda state:
-            state.has("Extra Cup Access", world.player)
+            have_cup(state, world.player, "Extra Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Rocket Cup"),
         lambda state:
-            state.has("Extra Cup Access", world.player)
+            have_cup(state, world.player, "Extra Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Aqua Cup"),
         lambda state:
-            state.has("Extra Cup Access", world.player)
+            have_cup(state, world.player, "Extra Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Lightning Cup"),
         lambda state:
-            state.has("Extra Cup Access", world.player)
+            have_cup(state, world.player, "Extra Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Flame Cup"),
         lambda state:
-            state.has("Extra Cup Access", world.player)
+            have_cup(state, world.player, "Extra Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Super Cup"),
         lambda state:
-            state.has("Extra Cup Access", world.player)
+            have_cup(state, world.player, "Extra Cup Access")
             and state.can_reach_region("Sunbeam Paradise: Drifting", world.player)
     )
 
@@ -1578,21 +1603,7 @@ def set_cup_challenge_location_rules(world: RingRacersWorld) -> None:
     set_rule(
         world.get_location("Challenge - Egg Cup"),
         lambda state:
-            state.has_all((
-                "Ring Cup Access",
-                "Sneaker Cup Access",
-                "Spring Cup Access",
-                "Barrier Cup Access",
-                "Invincible Cup Access",
-                "Emerald Cup Access",
-                "Extra Cup Access",
-                "S.P.B. Cup Access",
-                "Rocket Cup Access",
-                "Aqua Cup Access",
-                "Lightning Cup Access",
-                "Flame Cup Access",
-                "Super Cup Access"
-            ), world.player)
+            have_ordered_cups(state, world.player, 13)
     )
 
     #
@@ -1604,85 +1615,85 @@ def set_cup_challenge_location_rules(world: RingRacersWorld) -> None:
     set_rule(
         world.get_location("Challenge - Goggles Cup"),
         lambda state:
-            state.has("Ring Cup Access", world.player)
+            have_cup(state, world.player, "Ring Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Timer Cup"),
         lambda state:
-            state.has("Sneaker Cup Access", world.player)
+            have_cup(state, world.player, "Sneaker Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Grow Cup"),
         lambda state:
-            state.has("Spring Cup Access", world.player)
+            have_cup(state, world.player, "Spring Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Chao Cup"),
         lambda state:
-            state.has("Barrier Cup Access", world.player)
+            have_cup(state, world.player, "Barrier Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Wing Cup"),
         lambda state:
-            state.has("Invincible Cup Access", world.player)
+            have_cup(state, world.player, "Invincible Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Mega Cup"),
         lambda state:
-            state.has("Emerald Cup Access", world.player)
+            have_cup(state, world.player, "Emerald Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Phantom Cup"),
         lambda state:
-            state.has("Extra Cup Access", world.player)
+            have_cup(state, world.player, "Extra Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Flash Cup"),
         lambda state:
-            state.has("S.P.B. Cup Access", world.player)
+            have_cup(state, world.player, "S.P.B. Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Swap Cup"),
         lambda state:
-            state.has("Rocket Cup Access", world.player)
+            have_cup(state, world.player, "Rocket Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Shrink Cup"),
         lambda state:
-            state.has("Aqua Cup Access", world.player)
+            have_cup(state, world.player, "Aqua Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Bomb Cup"),
         lambda state:
-            state.has("Lightning Cup Access", world.player)
+            have_cup(state, world.player, "Lightning Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Power Cup"),
         lambda state:
-            state.has("Flame Cup Access", world.player)
+            have_cup(state, world.player, "Flame Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Genesis Cup"),
         lambda state:
-            state.has("Super Cup Access", world.player)
+            have_cup(state, world.player, "Super Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Skate Cup"),
         lambda state:
-            state.has("Egg Cup Access", world.player)
+            have_cup(state, world.player, "Egg Cup Access")
     )
 
     #
@@ -1693,13 +1704,13 @@ def set_cup_challenge_location_rules(world: RingRacersWorld) -> None:
     set_rule(
         world.get_location("Challenge - Recycle A Cup"),
         lambda state:
-            state.has("Phantom Cup Access", world.player)
+            have_cup(state, world.player, "Phantom Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Recycle B Cup"),
         lambda state:
-            state.has("Skate Cup Access", world.player)
+            have_cup(state, world.player, "Skate Cup Access")
     )
 
 
@@ -1717,7 +1728,7 @@ def set_extras_challenge_location_rules(world: RingRacersWorld) -> None:
     set_rule(
         world.get_location("Challenge - Gear 3 + GP Vicious Mode"),
         lambda state:
-            state.has("Egg Cup Access", world.player)
+            have_cup(state, world.player, "Egg Cup Access")
             or state.can_reach_region("The Egg Carrier: Playground", world.player)
     )
 
@@ -1781,25 +1792,26 @@ def set_extras_challenge_location_rules(world: RingRacersWorld) -> None:
     set_rule(
         world.get_location("Challenge - Sunbeam Paradise: Brakes"),
         lambda state:
-            state.has("Ring Cup Access", world.player)
+            have_cup(state, world.player, "Ring Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Sunbeam Paradise: Drifting"),
         lambda state:
-            state.has("Spring Cup Access", world.player)
+            have_cup(state, world.player, "Spring Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Sunbeam Paradise: Items"),
         lambda state:
-            state.has("Invincible Cup Access", world.player)
+            have_cup(state, world.player, "Invincible Cup Access")
     )
 
     set_rule(
         world.get_location("Challenge - Sunbeam Paradise: Springs"),
         lambda state:
-            state.has_any(("Rocket Cup Access", "Goggles Cup Access"), world.player)
+            have_cup(state, world.player, "Rocket Cup Access")
+            or have_cup(state, world.player, "Goggles Cup Access")
     )
 
     test_run_location = world.get_location("Challenge - Lost & Found: Test Run")
