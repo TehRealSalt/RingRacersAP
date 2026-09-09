@@ -1,5 +1,4 @@
 utils/
 graphics/
 CMakeLists.txt
-version.py.in
-archipelago.json.in
+*.in

@@ -18,7 +18,7 @@ class RingRacersWorld(World):
     """
 
     game = "Dr. Robotnik's Ring Racers"
-    web = web_world.RingRacersWebWorld
+    web = web_world.RingRacersWebWorld()
     options_dataclass = rr_options.RingRacersOptions
     options: rr_options.RingRacersOptions
 

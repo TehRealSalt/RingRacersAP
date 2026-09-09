@@ -22,3 +22,5 @@ class RingRacersWebWorld(WebWorld):
 		["TehRealSalt"],
 	)
 
+	tutorials = [setup_en]
+
