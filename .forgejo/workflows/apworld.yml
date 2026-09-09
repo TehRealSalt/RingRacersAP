@@ -6,13 +6,12 @@ on:
 jobs:
   build-apworld:
     name: APWorld
-    # At the time of writing, this job takes ~2min on codeberg's runners
-    # That's a little too close for comfort for my tastes for -tiny's limit,
-    # so lets use -small for now
-    runs-on: codeberg-small-lazy
+    runs-on: dogbox
     defaults:
       run:
         shell: bash
+    env:
+      AP_TAG: 0.6.7
 
     steps:
       - name: Checkout
@@ -21,16 +20,21 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - name: Dependencies
+      - name: Setup Archipelago
         run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake ninja-build build-essential zip
+          git clone --depth 1 --branch ${AP_TAG} https://github.com/ArchipelagoMW/Archipelago.git "${GITHUB_WORKSPACE}/Archipelago"
+          python3 -m venv "${GITHUB_WORKSPACE}/Archipelago/.venv"
+          "${GITHUB_WORKSPACE}/Archipelago/.venv/bin/python3" -m pip install --upgrade pip
+          "${GITHUB_WORKSPACE}/Archipelago/.venv/bin/python3" "${GITHUB_WORKSPACE}/Archipelago/ModuleUpdate.py" --yes
 
       - name: Configure
-        run: cmake -B build -DRRAP_BUILD_APWORLD=ON -DRRAP_BUILD_GAME=OFF
+        run: |
+          cmake -B build -DRRAP_BUILD_APWORLD=ON -DRRAP_BUILD_GAME=OFF \
+            -DRRAP_ARCHIPELAGO_SOURCE_PATH="${GITHUB_WORKSPACE}/Archipelago" \
+            -DRRAP_PYTHON_EXECUTABLE="${GITHUB_WORKSPACE}/Archipelago/.venv/bin/python3"
 
       - name: Build
-        run: cmake --build build --target rrap_apworld --parallel 2
+        run: cmake --build build --target rrap_apworld
 
       - name: Upload
         uses: https://data.forgejo.org/forgejo/upload-artifact@v4

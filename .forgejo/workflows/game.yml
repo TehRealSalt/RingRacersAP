@@ -79,7 +79,7 @@ jobs:
           cmake --preset ${{ inputs.cmake_preset }} $CONFIGURE_EXTRA
 
       - name: Build
-        run: cmake --build --preset ${{ inputs.cmake_preset }} --parallel 2
+        run: cmake --build --preset ${{ inputs.cmake_preset }}
 
       - name: Upload
         if: ${{ inputs.upload }}

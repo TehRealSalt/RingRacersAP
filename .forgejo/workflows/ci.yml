@@ -7,6 +7,12 @@ on:
     branches: ["master"]
 
 jobs:
+  build-apworld:
+    name: APWorld
+    strategy:
+      fail-fast: false
+    uses: ./.forgejo/workflows/apworld.yml
+
   build-game:
     name: Client (executables)
 
@@ -34,12 +40,6 @@ jobs:
     strategy:
       fail-fast: false
     uses: ./.forgejo/workflows/flatpak.yml
-
-  build-apworld:
-    name: APWorld
-    strategy:
-      fail-fast: false
-    uses: ./.forgejo/workflows/apworld.yml
 
   release:
     name: Release
