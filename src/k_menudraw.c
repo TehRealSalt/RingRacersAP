@@ -94,6 +94,7 @@ int	snprintf(char *str, size_t n, const char *fmt, ...);
 
 // [RRAP]
 #include "ap_main.h"
+#include "k_color.h"
 
 fixed_t M_TimeFrac(tic_t tics, tic_t duration)
 {
@@ -2843,7 +2844,7 @@ void M_DrawRaceDifficulty(void)
 
 // LEVEL SELECT
 
-static void M_DrawCupPreview(INT16 y, levelsearch_t *baselevelsearch, UINT32 addflags)
+static void M_DrawCupPreview(INT16 y, levelsearch_t *baselevelsearch, UINT32 addflags, boolean secretive)
 {
 	levelsearch_t locklesslevelsearch = *baselevelsearch; // full copy
 	locklesslevelsearch.checklocked = false;
@@ -2860,6 +2861,13 @@ static void M_DrawCupPreview(INT16 y, levelsearch_t *baselevelsearch, UINT32 add
 	UINT8 starti = i;
 
 	patch_t *staticpat = unvisitedlvl[cupgrid.previewanim % 4];
+
+	// [RRAP] Make pitch black when it's hinted
+	UINT8 *colormap = NULL;
+	if (secretive)
+	{
+		colormap = R_GetTranslationColormap(TC_BLINK, SKINCOLOR_BLACK, GTC_MENUCACHE);
+	}
 
 	if (baselevelsearch->cup && maxlevels > 0)
 	{
@@ -2896,7 +2904,8 @@ static void M_DrawCupPreview(INT16 y, levelsearch_t *baselevelsearch, UINT32 add
 					80<<FRACBITS,
 					addflags,
 					map,
-					NULL);
+					colormap
+				);
 			}
 			else
 			{
@@ -2905,7 +2914,8 @@ static void M_DrawCupPreview(INT16 y, levelsearch_t *baselevelsearch, UINT32 add
 					FRACUNIT,
 					addflags,
 					staticpat,
-					NULL);
+					colormap
+				);
 			}
 
 			x += fracstep;
@@ -3399,17 +3409,17 @@ void M_DrawCupSelect(void)
 	INT16 ty = M_EaseWithTransition(Easing_Linear, 5 * 24);
 	y = 146 + ty;
 	V_DrawFill(0, y, BASEVIDWIDTH, 54, 31);
-	M_DrawCupPreview(y, &templevelsearch, 0);
+	M_DrawCupPreview(y, &templevelsearch, 0, false);
 
 	M_DrawCupTitle(120 - ty, &templevelsearch);
-	
+
 	const char *worktext = "Undo";
-	
+
 	if (menuqueue.size)
 		worktext = "Undo";
 	else if (roundqueue.size)
 		worktext = "Clear Queue";
-	
+
 	if (levellist.canqueue)
 	{
 		K_DrawGameControl(BASEVIDWIDTH/2, 6-ty, 0, va("%s Queue Cup<white>   %s %s",
@@ -4840,7 +4850,7 @@ void M_DrawOptionsMovingButton(void)
 	fixed_t ty = Easing_OutQuad(t, optionsmenu.opty * FRACUNIT, optionsmenu.topty * FRACUNIT) + z;
 
 	V_DrawFixedPatch(tx, ty, FRACUNIT, 0, butt, c);
-		
+
 	const char *s = "";
 	if (optionsmenu.aproom)
 	{
@@ -7025,6 +7035,7 @@ static void M_DrawChallengeTile(INT16 i, INT16 j, INT32 x, INT32 y, UINT8 *flash
 
 	location = RRAP_GetLocation(num);
 	boolean checked = RRAP_LocationChecked(location);
+	boolean full_hint = RRAP_LocationHinted(location);
 	boolean check_pending = RRAP_LocationCheckPending(location);
 	boolean is_big_tile = RRAP_LocationIsBigTile(location);
 
@@ -7054,7 +7065,7 @@ static void M_DrawChallengeTile(INT16 i, INT16 j, INT32 x, INT32 y, UINT8 *flash
 	if (!unlockedyet)
 	{
 		UINT32 flags = 0;
-		boolean hint = !!(challengesmenu.extradata[id].flags & CHE_HINT);
+		boolean hint = (full_hint || !!(challengesmenu.extradata[id].flags & CHE_HINT));
 
 		pat = W_CachePatchName(
 			va("UN_OUTL%c",
@@ -7075,10 +7086,14 @@ static void M_DrawChallengeTile(INT16 i, INT16 j, INT32 x, INT32 y, UINT8 *flash
 			colormap = R_GetTranslationColormap(TC_BLINK, SKINCOLOR_BLACK, GTC_CACHE);
 			flags = V_SUBTRACT|V_90TRANS;
 		}
+		else if (full_hint)
+		{
+			colormap = R_GetTranslationColormap(TC_RAINBOW, K_RainbowColor(challengesmenu.ticker / 5), GTC_CACHE);
+		}
 
 		pat = W_CachePatchName(
 			va("UN_HNT%c%c",
-				(hili && !colormap) ? '1' : '2',
+				(hili && hint) ? '1' : '2',
 				is_big_tile ? 'B' : 'A'
 			),
 			PU_CACHE);
@@ -7602,7 +7617,9 @@ static const char* M_DrawChallengePreview(INT32 x, INT32 y)
 	}
 
 	// Funny question mark?
-	if (!RRAP_LocationChecked(location))
+	boolean checked = RRAP_LocationChecked(location);
+	boolean hinted = RRAP_LocationHinted(location);
+	if (!checked && !hinted)
 	{
 		spritedef_t *sprdef = &sprites[SPR_UQMK];
 		spriteframe_t *sprframe;
@@ -7633,7 +7650,7 @@ static const char* M_DrawChallengePreview(INT32 x, INT32 y)
 	item = RRAP_LocationDisplayItem(location);
 
 	// [RRAP] only show control text if you can use it
-	boolean is_usable = (RRAP_ItemReceived(item) > 0) && !RRAP_LocationDisplayItemIsOffWorld(location);
+	boolean is_usable = checked && (RRAP_ItemReceived(item) > 0) && !RRAP_LocationDisplayItemIsOffWorld(location);
 	UINT32 offworld_flag = is_usable ? 0 : V_TRANSLUCENT;
 	const char *actiontext = NULL;
 
@@ -7646,7 +7663,10 @@ static const char* M_DrawChallengePreview(INT32 x, INT32 y)
 			// Draw our character!
 			if (skin != -1)
 			{
-				colormap = R_GetTranslationColormap(skin, skins[skin]->prefcolor, GTC_MENUCACHE);
+				colormap = checked ?
+					R_GetTranslationColormap(skin, skins[skin]->prefcolor, GTC_MENUCACHE) :
+					R_GetTranslationColormap(TC_BLINK, SKINCOLOR_BLACK, GTC_MENUCACHE);
+
 				M_DrawCharacterSprite(x, y, skin, SPR2_STIN, 7, 0, offworld_flag, colormap);
 
 				y = (BASEVIDHEIGHT-14);
@@ -7699,7 +7719,9 @@ static const char* M_DrawChallengePreview(INT32 x, INT32 y)
 			if (fskin != -1)
 			{
 				UINT16 col = K_GetEffectiveFollowerColor(followers[fskin].defaultcolor, &followers[fskin], cv_playercolor[0].value, skins[skin]);
-				colormap = R_GetTranslationColormap(TC_DEFAULT, col, GTC_MENUCACHE);
+				colormap = checked ?
+					R_GetTranslationColormap(TC_DEFAULT, col, GTC_MENUCACHE) :
+					R_GetTranslationColormap(TC_BLINK, SKINCOLOR_BLACK, GTC_MENUCACHE);
 				M_DrawFollowerSprite(x - 16, y, fskin, false, offworld_flag, colormap, NULL);
 
 				y = (BASEVIDHEIGHT-14);
@@ -7780,7 +7802,10 @@ static const char* M_DrawChallengePreview(INT32 x, INT32 y)
 			INT32 skin = R_SkinAvailableEx(cv_skin[0].string, false);
 			if (skin == -1)
 				skin = 0;
-			colormap = R_GetTranslationColormap(skin, colorid, GTC_MENUCACHE);
+
+			colormap = checked ?
+				R_GetTranslationColormap(skin, colorid, GTC_MENUCACHE) :
+				R_GetTranslationColormap(TC_BLINK, SKINCOLOR_BLACK, GTC_MENUCACHE);
 
 			// Draw reference for character bathed in coloured slime
 			M_DrawCharacterSprite(x, y, skin, SPR2_STIN, 7, 0, offworld_flag, colormap);
@@ -7817,7 +7842,7 @@ static const char* M_DrawChallengePreview(INT32 x, INT32 y)
 			templevelsearch.tutorial = false;
 			templevelsearch.checklocked = true;
 
-			M_DrawCupPreview(146, &templevelsearch, offworld_flag);
+			M_DrawCupPreview(146, &templevelsearch, offworld_flag, !checked);
 
 			maxid = id = (temp->id % (CUPMENU_COLUMNS * CUPMENU_ROWS));
 			offset = (temp->id - id) * 2;
@@ -7917,12 +7942,17 @@ static const char* M_DrawChallengePreview(INT32 x, INT32 y)
 
 			if (validdraw)
 			{
+				colormap = checked ?
+					NULL :
+					R_GetTranslationColormap(TC_BLINK, SKINCOLOR_BLACK, GTC_MENUCACHE);
+
 				K_DrawMapThumbnail(
 					(x-50)<<FRACBITS, (146+2)<<FRACBITS,
 					80<<FRACBITS,
 					offworld_flag,
 					mapnum,
-					NULL);
+					colormap
+				);
 
 				INT32 guessgt = G_GuessGametypeByTOL(mapheaderinfo[mapnum]->typeoflevel);
 
@@ -8044,36 +8074,60 @@ static const char* M_DrawChallengePreview(INT32 x, INT32 y)
 		}
 		case SECRET_ONLINE:
 		{
-			V_DrawFixedPatch(-3*FRACUNIT, (y-40)*FRACUNIT,
+			colormap = checked ?
+				NULL :
+				R_GetTranslationColormap(TC_BLINK, SKINCOLOR_BLACK, GTC_MENUCACHE);
+
+			V_DrawFixedPatch(
+				-3*FRACUNIT, (y-40)*FRACUNIT,
 				FRACUNIT,
 				offworld_flag, W_CachePatchName("EGGASTLA", PU_CACHE),
-				NULL);
+				colormap
+			);
 			break;
 		}
 		case SECRET_ADDONS:
 		{
-			V_DrawFixedPatch(28*FRACUNIT, (BASEVIDHEIGHT-28)*FRACUNIT,
+			colormap = checked ?
+				NULL :
+				R_GetTranslationColormap(TC_BLINK, SKINCOLOR_BLACK, GTC_MENUCACHE);
+
+			V_DrawFixedPatch(
+				28*FRACUNIT, (BASEVIDHEIGHT-28)*FRACUNIT,
 				FRACUNIT,
 				offworld_flag, W_CachePatchName("M_ICOADD", PU_CACHE),
-				NULL);
+				colormap
+			);
 			break;
 		}
 		case SECRET_SOUNDTEST:
 		{
-			V_DrawFixedPatch(28*FRACUNIT, (BASEVIDHEIGHT-28)*FRACUNIT,
+			colormap = checked ?
+				NULL :
+				R_GetTranslationColormap(TC_BLINK, SKINCOLOR_BLACK, GTC_MENUCACHE);
+
+			V_DrawFixedPatch(
+				28*FRACUNIT, (BASEVIDHEIGHT-28)*FRACUNIT,
 				FRACUNIT,
 				offworld_flag, W_CachePatchName("M_ICOSTM", PU_CACHE),
-				NULL);
+				colormap
+			);
 			break;
 		}
 		case SECRET_EGGTV:
 		{
-			V_DrawFixedPatch(3*FRACUNIT, (BASEVIDHEIGHT-40)*FRACUNIT,
+			colormap = checked ?
+				NULL :
+				R_GetTranslationColormap(TC_BLINK, SKINCOLOR_BLACK, GTC_MENUCACHE);
+
+			V_DrawFixedPatch(
+				3*FRACUNIT, (BASEVIDHEIGHT-40)*FRACUNIT,
 				FRACUNIT,
 				offworld_flag, W_CachePatchName(
 					va("RHTVSQN%c", (challengesmenu.ticker & 2) ? '5' : '6'),
 				PU_CACHE),
-				NULL);
+				colormap
+			);
 			break;
 		}
 		case SECRET_ALTTITLE:
@@ -8182,7 +8236,11 @@ static const char* M_DrawChallengePreview(INT32 x, INT32 y)
 						}
 					}
 
-					V_DrawFixedPatch(x*FRACUNIT, (y+2)*FRACUNIT, FRACUNIT/2, addflags, patch, NULL);
+					colormap = checked ?
+						NULL :
+						R_GetTranslationColormap(TC_BLINK, SKINCOLOR_BLACK, GTC_MENUCACHE);
+
+					V_DrawFixedPatch(x*FRACUNIT, (y+2)*FRACUNIT, FRACUNIT/2, addflags, patch, colormap);
 				}
 			}
 
@@ -8236,7 +8294,11 @@ static const char* M_DrawChallengePreview(INT32 x, INT32 y)
 					addflags ^= V_FLIP; // This sprite is left/right flipped!
 				}
 
-				V_DrawFixedPatch(x*FRACUNIT, (y+10)*FRACUNIT, FRACUNIT/2, addflags, patch, NULL);
+				colormap = checked ?
+					NULL :
+					R_GetTranslationColormap(TC_BLINK, SKINCOLOR_BLACK, GTC_MENUCACHE);
+
+				V_DrawFixedPatch(x*FRACUNIT, (y+10)*FRACUNIT, FRACUNIT/2, addflags, patch, colormap);
 			}
 			break;
 		}
@@ -8252,48 +8314,70 @@ static const char* M_DrawChallengePreview(INT32 x, INT32 y)
 	x -= 50;
 	y = 146+2;
 
+	colormap = checked ?
+		NULL :
+		R_GetTranslationColormap(TC_BLINK, SKINCOLOR_BLACK, GTC_MENUCACHE);
+
 	K_DrawMapThumbnail(
 		(x)<<FRACBITS, (y)<<FRACBITS,
 		80<<FRACBITS,
 		offworld_flag | ((display_type == SECRET_ENCORE) ? V_FLIP : 0),
 		specialmap,
-		NULL);
+		colormap
+	);
 
 	if (display_type == SECRET_ENCORE)
 	{
 		static angle_t rubyfloattime = 0;
 		const fixed_t rubyheight = FINESINE(rubyfloattime>>ANGLETOFINESHIFT);
-		V_DrawFixedPatch((x+40)<<FRACBITS, ((y+25)<<FRACBITS) - (rubyheight<<1), FRACUNIT, offworld_flag, W_CachePatchName("RUBYICON", PU_CACHE), NULL);
+
+		V_DrawFixedPatch(
+			(x+40)<<FRACBITS, ((y+25)<<FRACBITS) - (rubyheight<<1),
+			FRACUNIT, offworld_flag,
+			W_CachePatchName("RUBYICON", PU_CACHE),
+			colormap
+		);
 		rubyfloattime += FixedMul(ANGLE_MAX/NEWTICRATE, renderdeltatics);
 	}
 	else if (display_type == SECRET_SPBATTACK)
 	{
-		V_DrawFixedPatch((x+40-25)<<FRACBITS, ((y+25-25)<<FRACBITS),
+		V_DrawFixedPatch(
+			(x+40-25)<<FRACBITS, ((y+25-25)<<FRACBITS),
 			FRACUNIT, offworld_flag,
 			W_CachePatchName(K_GetItemPatch(KITEM_SPB, false), PU_CACHE),
-			NULL);
+			colormap
+		);
 	}
 	else if (display_type == SECRET_HARDSPEED)
 	{
-		V_DrawFixedPatch((x+40-25)<<FRACBITS, ((y+25-25)<<FRACBITS),
+		V_DrawFixedPatch(
+			(x+40-25)<<FRACBITS, ((y+25-25)<<FRACBITS),
 			FRACUNIT, offworld_flag,
 			W_CachePatchName(K_GetItemPatch(KITEM_ROCKETSNEAKER, false), PU_CACHE),
-			NULL);
+			colormap
+		);
 	}
 	else if (display_type == SECRET_MASTERMODE)
 	{
-		V_DrawFixedPatch((x+40-25)<<FRACBITS, ((y+25-25)<<FRACBITS),
+		V_DrawFixedPatch(
+			(x+40-25)<<FRACBITS, ((y+25-25)<<FRACBITS),
 			FRACUNIT, offworld_flag,
 			W_CachePatchName(K_GetItemPatch(KITEM_JAWZ, false), PU_CACHE),
-			NULL);
+			colormap
+		);
 	}
 	else
 	{
-		colormap = R_GetTranslationColormap(TC_DEFAULT, M_GetCvPlayerColor(0), GTC_MENUCACHE);
-		V_DrawFixedPatch((x+40)<<FRACBITS, ((y+25)<<FRACBITS),
+		colormap = checked ?
+			R_GetTranslationColormap(TC_DEFAULT, M_GetCvPlayerColor(0), GTC_MENUCACHE) :
+			R_GetTranslationColormap(TC_BLINK, SKINCOLOR_BLACK, GTC_MENUCACHE);
+
+		V_DrawFixedPatch(
+			(x+40)<<FRACBITS, ((y+25)<<FRACBITS),
 			FRACUNIT/2, offworld_flag,
 			W_CachePatchName("K_LAPE02", PU_CACHE),
-			colormap);
+			colormap
+		);
 	}
 
 	return is_usable ? actiontext : NULL;
@@ -8324,12 +8408,13 @@ static void M_DrawChallengeKeys(INT32 tilex, INT32 tiley)
 
 	// Metyr of rounds played that contribute to Chao Key generation
 	UINT16 keygen_rate = RRAP_ChaoKeygenRate();
+	boolean make_hints = RRAP_Hintgen();
 	if (keygen_rate > 0)
 	{
 		const INT32 keybarlen = 32, keybary = 28;
 
 		offs = keybarlen;
-		if (RRAP_ChaoKeyCount() < GDMAX_CHAOKEYS)
+		if (make_hints || RRAP_ChaoKeyCount() < GDMAX_CHAOKEYS)
 		{
 			if (keygen_rate != 32)
 			{
@@ -8773,9 +8858,11 @@ challengedesc:
 		if (ref != NULL)
 		{
 			boolean checked = RRAP_LocationChecked(ref);
+			boolean hinted = RRAP_LocationHinted(ref);
+			INT32 hint_flag = 0;
 			char *z_str = NULL;
 
-			if (checked)
+			if (checked || hinted)
 			{
 				z_str = RRAP_LocationDisplayItemLabel(ref);
 			}
@@ -8791,9 +8878,9 @@ challengedesc:
 				UINT16 label_color = SKINCOLOR_NONE;
 				UINT8 star_count = 0;
 
-				if (checked)
+				if (checked || hinted)
 				{
-					label_color = RRAP_ItemClassToSkinColor(item_class);
+					label_color = checked ? RRAP_ItemClassToSkinColor(item_class) : SKINCOLOR_GREY;
 					star_count = RRAP_ItemClassToStars(item_class);
 				}
 
@@ -8812,7 +8899,7 @@ challengedesc:
 					(BASEVIDWIDTH * FRACUNIT / 2) - (offset * FRACUNIT), (y + 6) * FRACUNIT,
 					label_scale, FRACUNIT,
 					FRACUNIT, FRACUNIT,
-					0,
+					hint_flag,
 					R_GetTranslationColormap(TC_MULT, label_color, GTC_MENUCACHE),
 					LSLOW_FONT,
 					z_str
@@ -8829,7 +8916,8 @@ challengedesc:
 				{
 					V_DrawFixedPatch(
 						star_x * FRACUNIT, (y + 11) * FRACUNIT,
-						FRACUNIT, 0,
+						FRACUNIT,
+						hint_flag,
 						class_star,
 						R_GetTranslationColormap(TC_RAINBOW, label_color, GTC_MENUCACHE)
 					);
@@ -8850,7 +8938,7 @@ challengedesc:
 
 				V_DrawThinString(
 					name_x, y + 17,
-					V_GRAYMAP,
+					V_GRAYMAP | hint_flag,
 					name
 				);
 
@@ -8946,10 +9034,10 @@ challengedesc:
 
 	rrap_location_t *location = RRAP_GetLocation(challengesmenu.current_ap_location);
 	if (challengesmenu.unlockcondition != NULL
-	&& location != NULL
-	&& ((RRAP_LocationChecked(location))
-		|| ((challengesmenu.extradata != NULL)
-		&& (challengesmenu.extradata[i].flags & CHE_HINT))
+		&& location != NULL
+		&& (
+			(RRAP_LocationChecked(location) || RRAP_LocationHinted(location))
+			|| ((challengesmenu.extradata != NULL) && (challengesmenu.extradata[i].flags & CHE_HINT))
 		)
 	)
 	{

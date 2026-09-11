@@ -66,7 +66,13 @@ static srb2::HashMap<INT64, rrap_item_t> g_ap_item_info;
 
 static UINT32 g_character_wins_count = 0;
 static boolean g_simple_map_access = false;
+
 static UINT16 g_keygen_rate = GDCONVERT_ROUNDSTOKEY;
+static boolean g_hintgen = false;
+
+static boolean g_hintsy_board = false;
+static boolean g_hintsy_only_prog = false;
+
 static UINT8 g_goal_num_trophies = UINT8_MAX;
 static UINT8 g_goal_trophy_level = 0;
 
@@ -148,24 +154,15 @@ void rrap_location_t::update_available()
 	_available = true;
 }
 
-void rrap_location_t::immediate_check(bool skip_pending)
+void rrap_location_t::immediate_check()
 {
 	SRB2_ASSERT(_id > 0);
-
-	if (!skip_pending && !_checked)
-	{
-		// TODO: instead of skip pending,
-		// save which locations were checked / pending
-		// into gamedata so that we can keep the pending
-		// highlight on everything that wasn't inspected
-		_check_pending = true;
-	}
 
 	_checked = true;
 	AP_SendItem(_id);
 
 	std::set<INT64> scout_ids = {_id};
-	AP_SendLocationScouts(scout_ids, 0);
+	AP_SendLocationScouts(scout_ids, AP_SCOUT_HINT_NONE);
 }
 
 void rrap_location_t::queue_check()
@@ -175,7 +172,32 @@ void rrap_location_t::queue_check()
 	_check_pending = true;
 
 	std::set<INT64> scout_ids = {_id};
-	AP_SendLocationScouts(scout_ids, 0);
+	AP_SendLocationScouts(scout_ids, AP_SCOUT_HINT_NONE);
+}
+
+void rrap_location_t::send_hint(bool only_prog)
+{
+	SRB2_ASSERT(_id > 0);
+
+	// process the flag
+	_hint_check_prog = false;
+
+	if (_checked)
+	{
+		// a hint should not be needed any more
+		return;
+	}
+
+	_hinted = true;
+
+	if (only_prog)
+	{
+		// set flag to call this function again once we recieve the scout
+		_hint_check_prog = true;
+	}
+
+	std::set<INT64> scout_ids = {_id};
+	AP_SendLocationScouts(scout_ids, _hint_check_prog ? AP_SCOUT_HINT_NONE : AP_SCOUT_HINT_NEW_ONLY);
 }
 
 void rrap_location_t::update_displayed_item(srb2::String label, INT64 item_id, srb2::String player, UINT8 item_class)
@@ -220,6 +242,12 @@ void rrap_location_t::update_displayed_item(srb2::String label, INT64 item_id, s
 	}
 
 	_display_item_class = item_class;
+	//_hinted = true;
+
+	if (_hint_check_prog && (item_class & AP_CLASSIFICATION_PROGRESSION))
+	{
+		send_hint(false);
+	}
 }
 
 rrap_item_t::rrap_item_t(srb2::JsonValue json)
@@ -772,6 +800,16 @@ boolean RRAP_LocationCheckPending(rrap_location_t *location)
 	return location->check_pending();
 }
 
+boolean RRAP_LocationHinted(rrap_location_t *location)
+{
+	if (!location)
+	{
+		return false;
+	}
+
+	return location->hinted();
+}
+
 char *RRAP_LocationDisplayItemLabel(rrap_location_t *location)
 {
 	if (!location)
@@ -861,6 +899,16 @@ void RRAP_LocationUnqueueCheck(rrap_location_t *location)
 	}
 
 	location->unqueue_check();
+}
+
+void RRAP_LocationSendHint(rrap_location_t *location, boolean only_prog)
+{
+	if (!location)
+	{
+		return;
+	}
+
+	location->send_hint(only_prog);
 }
 
 UINT32 RRAP_ItemReceived(rrap_item_t *item)
@@ -981,6 +1029,57 @@ UINT16 RRAP_ChaoKeyCount(void)
 UINT16 RRAP_ChaoKeygenRate(void)
 {
 	return g_keygen_rate;
+}
+
+boolean RRAP_Hintgen(void)
+{
+	return g_hintgen;
+}
+
+INT64 RRAP_SendRandomHints(INT32 num_hints)
+{
+	if (num_hints <= 0)
+	{
+		return 0;
+	}
+
+	srb2::Vector<INT64> possible_hints;
+	for (auto& [index, location] : g_ap_location_info)
+	{
+		if (!location.available())
+		{
+			continue;
+		}
+
+		if (!location.hinted() && !location.checked() && !location.check_pending())
+		{
+			possible_hints.emplace_back(index);
+		}
+	}
+
+	if (possible_hints.empty())
+	{
+		return 0;
+	}
+
+	INT64 loc_id = 0;
+
+	for (INT32 i = 0; i < num_hints; i++)
+	{
+		if (possible_hints.empty())
+		{
+			break;
+		}
+
+		INT64 index = M_RandomKey(possible_hints.size());
+		loc_id = possible_hints[index];
+		possible_hints.erase(possible_hints.begin() + index);
+
+		rrap_location_t &location = g_ap_location_info[loc_id];
+		location.send_hint();
+	}
+
+	return loc_id;
 }
 
 void RRAP_PopulateChallengeGrid(void)
@@ -1512,20 +1611,31 @@ INT64 RRAP_GetNextCheckedLocation(boolean canskipchaokeys)
 	{
 		// Okay, we're skipping chao keys - let's just insta-digest them.
 		UINT16 keygen_rate = RRAP_ChaoKeygenRate();
+		boolean make_hints = RRAP_Hintgen();
 
 		if (keygen_rate > 0)
 		{
-			if (gamedata->chaokeys + gamedata->keyspending < GDMAX_CHAOKEYS)
+			if (make_hints)
 			{
-				gamedata->chaokeys += gamedata->keyspending;
+				RRAP_SendRandomHints(gamedata->keyspending);
 				gamedata->pendingkeyroundoffset =
 					(gamedata->pendingkeyroundoffset + gamedata->pendingkeyrounds)
 					% keygen_rate;
 			}
 			else
 			{
-				gamedata->chaokeys = GDMAX_CHAOKEYS;
-				gamedata->pendingkeyroundoffset = 0;
+				if (gamedata->chaokeys + gamedata->keyspending < GDMAX_CHAOKEYS)
+				{
+					gamedata->chaokeys += gamedata->keyspending;
+					gamedata->pendingkeyroundoffset =
+						(gamedata->pendingkeyroundoffset + gamedata->pendingkeyrounds)
+						% keygen_rate;
+				}
+				else
+				{
+					gamedata->chaokeys = GDMAX_CHAOKEYS;
+					gamedata->pendingkeyroundoffset = 0;
+				}
 			}
 		}
 
@@ -1718,8 +1828,7 @@ void RRAP_PrisonEggCDMissed(void)
 			continue;
 		}
 
-		std::set<INT64> scout_ids = {index};
-		AP_SendLocationScouts(scout_ids, 2);
+		location.send_hint();
 	}
 }
 
@@ -1746,7 +1855,12 @@ void RRAP_TickMessages(void)
 	if (AP_IsMessagePending())
 	{
 		AP_Message *msg = AP_GetLatestMessage();
-		HU_AddChatText(va("\x89[AP] \x80%s", msg->text.c_str()), Playing());
+
+		srb2::String msg_text = msg->text;
+		// TODO: add text color highlighting + item colorblind friendly stars
+		msg_text = srb2::format("\x89[AP] \x80{}", msg_text);
+
+		HU_AddChatText(msg_text.c_str(), Playing());
 		AP_ClearLatestMessage();
 	}
 }
@@ -1754,6 +1868,43 @@ void RRAP_TickMessages(void)
 void RRAP_Say(const char *msg)
 {
 	AP_Say(msg);
+}
+
+void RRAP_SaveCheckStatus(srb2::HashMap<srb2::String, uint8_t> &all_status)
+{
+	for (auto& [id, location] : g_ap_location_info)
+	{
+		srb2::String id_str = srb2::format("{}", id);
+
+		uint8_t status = 0;
+		if (location.checked()) status |= 1;
+		if (location.check_pending()) status |= 2;
+		if (location.hinted()) status |= 4;
+
+		all_status.try_emplace(id_str, status);
+	}
+}
+
+void RRAP_LoadCheckStatus(const srb2::HashMap<srb2::String, uint8_t> &all_status)
+{
+	for (auto& [id_str, status] : all_status)
+	{
+		INT64 id = std::stol(id_str);
+		if (g_ap_location_info.find(id) == g_ap_location_info.end())
+		{
+			CONS_Alert(
+				CONS_WARNING,
+				"Could not load location status for invalid AP location ID [%li]\n",
+				id
+			);
+			return;
+		}
+
+		rrap_location_t &location = g_ap_location_info[id];
+		if (status & 1) location.immediate_check();
+		if (status & 2) location.queue_check();
+		if (status & 4) location.send_hint();
+	}
 }
 
 static void RRAP_InitGamedata(void)
@@ -1820,6 +1971,9 @@ static void RRAP_InitGamedata(void)
 	// to be how we want them.
 	gamedata->gonerlevel = GDGONER_DONE;
 	gamedata->tutorialdone = true;
+	gamedata->chaokeytutorial = true;
+	gamedata->majorkeyskipattempted = true;
+	gamedata->everseenspecial = true;
 }
 
 static void RRAP_GotClearItems(void)
@@ -1868,7 +2022,7 @@ static void RRAP_GotLocationChecked(int64_t location_id)
 		return;
 	}
 
-	g_ap_location_info[location_id].immediate_check(true);
+	g_ap_location_info[location_id].immediate_check();
 }
 
 static void RRAP_GotLocationInfo(std::vector<AP_NetworkItem> network_items)
@@ -1944,6 +2098,21 @@ static void RRAP_SlotData_KeygenRate(int rate)
 	}
 
 	g_keygen_rate = rate;
+}
+
+static void RRAP_SlotData_Hintgen(int toggle)
+{
+	g_hintgen = (bool)toggle;
+}
+
+static void RRAP_SlotData_Hintsy(int toggle)
+{
+	g_hintsy_board = (bool)toggle;
+}
+
+static void RRAP_SlotData_HintsyOnlyProg(int toggle)
+{
+	g_hintsy_only_prog = (bool)toggle;
 }
 
 static void RRAP_SlotData_GoalNumTrophies(int trophy_count)
@@ -2144,6 +2313,9 @@ static void RRAP_Connect(void)
 	AP_RegisterSlotDataIntCallback("character_wins_count", RRAP_SlotData_CharWinsCount);
 	AP_RegisterSlotDataIntCallback("simple_map_access", RRAP_SlotData_SimpleMapAccess);
 	AP_RegisterSlotDataIntCallback("keygen_rate", RRAP_SlotData_KeygenRate);
+	AP_RegisterSlotDataIntCallback("hintgen", RRAP_SlotData_Hintgen);
+	AP_RegisterSlotDataIntCallback("hintsy", RRAP_SlotData_Hintsy);
+	AP_RegisterSlotDataIntCallback("hintsy_only_prog", RRAP_SlotData_HintsyOnlyProg);
 	AP_RegisterSlotDataIntCallback("goal_num_trophies", RRAP_SlotData_GoalNumTrophies);
 	AP_RegisterSlotDataIntCallback("goal_trophy_level", RRAP_SlotData_GoalTrophyLevel);
 

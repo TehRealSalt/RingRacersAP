@@ -196,6 +196,43 @@ class KeygenRate(NamedRange):
     }
 
 
+class Hintgen(Toggle):
+    """
+    If disabled, then KEYGEN generates Chao Keys, like vanilla.
+    If enabled, then KEYGEN will generate a hint for a random location that hasn't been gotten.
+
+    (This is also affected by KEYGEN Rate.)
+    """
+
+    internal_name = "hintgen"
+    display_name = "HINTGEN"
+
+
+class Hintsy(DefaultOnToggle):
+    """
+    Adds stronger hints to the Locations Board.
+
+    If disabled: dark blank tiles display nothing, blue ? tiles display their requirement. (Just like the vanila game.)
+    If enabled: dark blank tiles display their requirement, blue ? tiles give a hint.
+    """
+
+    visibility = Visibility.spoiler # WIP
+
+    internal_name = "hintsy"
+    display_name = "Hintsy Board"
+
+
+class HintsyOnlyProg(DefaultOnToggle):
+    """
+    Only send hints from the Locations Board if it is a progression item.
+    """
+
+    visibility = Visibility.spoiler # WIP
+
+    internal_name = "hintsy_only_prog"
+    display_name = "Only Hint Progression"
+
+
 @dataclass
 class RingRacersOptions(PerGameCommonOptions):
     accessibility: ItemsAccessibility
@@ -214,9 +251,13 @@ class RingRacersOptions(PerGameCommonOptions):
 
     chao_key_ratio: ChaoKeyRatio
     keygen_rate: KeygenRate
+    hintgen: Hintgen
 
     character_wins_count: CharWinsCount
     simple_map_access: SimpleMapAccess
+
+    hintsy: Hintsy
+    hintsy_only_prog: HintsyOnlyProg
 
     progressive_cups: ProgressiveCups
 
@@ -236,10 +277,14 @@ option_groups = [
     ),
     OptionGroup(
         "Chao Keys",
-        [ChaoKeyRatio, KeygenRate],
+        [ChaoKeyRatio, KeygenRate, Hintgen],
     ),
     OptionGroup(
         "Logic",
         [CharWinsCount, SimpleMapAccess],
+    ),
+    OptionGroup(
+        "Hintsy",
+        [Hintsy, HintsyOnlyProg],
     ),
 ]

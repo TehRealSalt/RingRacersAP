@@ -131,7 +131,7 @@ static void M_ChallengesAutoFocus(INT64 ap_location_id, boolean fresh)
 	boolean posisvalid = false;
 
 	if (ap_location_id <= 0 && gamedata->pendingkeyrounds > 0
-		&& (RRAP_ChaoKeyCount() < GDMAX_CHAOKEYS))
+		&& (RRAP_Hintgen() || RRAP_ChaoKeyCount() < GDMAX_CHAOKEYS))
 	{
 		challengesmenu.chaokeyadd = true;
 	}
@@ -370,7 +370,7 @@ menu_t *M_InterruptMenuWithChallenges(menu_t *desiredmenu)
 		{
 			if (new_location <= 0
 				&& gamedata->pendingkeyrounds > 0
-				&& (RRAP_ChaoKeyCount() < GDMAX_CHAOKEYS))
+				&& (RRAP_Hintgen() || RRAP_ChaoKeyCount() < GDMAX_CHAOKEYS))
 			{
 				challengesmenu.chaokeyadd = true;
 			}
@@ -629,6 +629,7 @@ void M_ChallengesTick(void)
 	}
 
 	UINT16 keygen_rate = RRAP_ChaoKeygenRate();
+	boolean make_hints = RRAP_Hintgen();
 
 	if ((challengesmenu.pending || challengesmenu.chaokeyhold) && challengesmenu.fade < 5)
 	{
@@ -639,6 +640,10 @@ void M_ChallengesTick(void)
 	{
 		if (challengesmenu.ticker <= 5)
 			; // recreate the slight delay the unlock fades provide
+		else if (challengesmenu.hint_focus > 0)
+		{
+			challengesmenu.hint_focus -= M_MenuExtraHeld(pid) ? 3 : 1;
+		}
 		else if (gamedata->pendingkeyrounds == 0)
 		{
 			gamedata->keyspending = 0;
@@ -654,7 +659,7 @@ void M_ChallengesTick(void)
 			challengesmenu.chaokeyadd = false;
 			challengesmenu.requestnew = true;
 		}
-		else if (RRAP_ChaoKeyCount() >= GDMAX_CHAOKEYS)
+		else if (!make_hints && RRAP_ChaoKeyCount() >= GDMAX_CHAOKEYS)
 		{
 			// The above condition will run on the next tic because of this set
 			gamedata->pendingkeyrounds = 0;
@@ -699,7 +704,21 @@ void M_ChallengesTick(void)
 				{
 					S_StartSound(NULL, sfx_keygen);
 					gamedata->keyspending--;
-					gamedata->chaokeys++;
+
+					if (make_hints)
+					{
+						INT64 new_focus = RRAP_SendRandomHints(1);
+
+						// [RRAP] focus on hints for a little bit
+						// after they've been earned
+						M_ChallengesAutoFocus(new_focus, false);
+						challengesmenu.hint_focus = (MAXUNLOCKTIME / 2);
+					}
+					else
+					{
+						gamedata->chaokeys++;
+					}
+
 					challengesmenu.unlockcount[CMC_CHAOANIM]++;
 
 					if (gamedata->musicstate < GDMUSIC_KEYG)
@@ -720,7 +739,7 @@ void M_ChallengesTick(void)
 			M_ChallengesAutoFocus(new_location, false);
 		}
 		else if (gamedata->pendingkeyrounds > 0
-			&& (RRAP_ChaoKeyCount() < GDMAX_CHAOKEYS))
+			&& (make_hints || RRAP_ChaoKeyCount() < GDMAX_CHAOKEYS))
 		{
 			// Get ready to finish with pending chao key round tallying.
 			challengesmenu.chaokeyadd = true;

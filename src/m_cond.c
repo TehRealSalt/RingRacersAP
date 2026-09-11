@@ -67,7 +67,7 @@ void M_NewGameDataStruct(void)
 // [RRAP] M_PopulateChallengeGrid & M_SanitiseChallengeGrid
 // have been replaced w/ our own
 
-static void M_ChallengeGridExtraDataAdjacencyRules(challengegridextradata_t *extradata, INT64 adjacent)
+static void M_ChallengeGridExtraDataAdjacencyRules(challengegridextradata_t *extradata, rrap_location_t *ref, INT64 adjacent)
 {
 	rrap_location_t *adjacent_ref = RRAP_GetLocation(adjacent);
 
@@ -75,6 +75,13 @@ static void M_ChallengeGridExtraDataAdjacencyRules(challengegridextradata_t *ext
 	if (RRAP_LocationChecked(adjacent_ref))
 	{
 		extradata->flags |= CHE_HINT;
+
+		/*
+		if (RRAP_HintsyBoard())
+		{
+			RRAP_SendLocationHint(ref);
+		}
+		*/
 	}
 	// Adjacent locked small tile, prevent 10x key skip.
 	else if (RRAP_LocationIsBigTile(adjacent_ref) == false)
@@ -178,7 +185,7 @@ void M_UpdateChallengeGridExtraData(challengegridextradata_t *extradata)
 				}
 				else if (work > 0)
 				{
-					M_ChallengeGridExtraDataAdjacencyRules(extradata+id, work);
+					M_ChallengeGridExtraDataAdjacencyRules(extradata+id, ref, work);
 				}
 			}
 
@@ -216,7 +223,7 @@ void M_UpdateChallengeGridExtraData(challengegridextradata_t *extradata)
 				}
 				else if (work > 0)
 				{
-					M_ChallengeGridExtraDataAdjacencyRules(extradata+id, work);
+					M_ChallengeGridExtraDataAdjacencyRules(extradata+id, ref, work);
 				}
 			}
 
@@ -241,7 +248,7 @@ void M_UpdateChallengeGridExtraData(challengegridextradata_t *extradata)
 				}
 				else if (work > 0)
 				{
-					M_ChallengeGridExtraDataAdjacencyRules(extradata+id, work);
+					M_ChallengeGridExtraDataAdjacencyRules(extradata+id, ref, work);
 				}
 			}
 
@@ -263,7 +270,7 @@ void M_UpdateChallengeGridExtraData(challengegridextradata_t *extradata)
 				}
 				else if (work > 0)
 				{
-					M_ChallengeGridExtraDataAdjacencyRules(extradata+id, work);
+					M_ChallengeGridExtraDataAdjacencyRules(extradata+id, ref, work);
 				}
 			}
 		}
@@ -3095,16 +3102,20 @@ boolean M_UpdateUnlockablesAndExtraEmblems(boolean loud, boolean doall)
 #endif
 
 		UINT16 keygen_rate = RRAP_ChaoKeygenRate();
+		boolean make_hints = RRAP_Hintgen();
+
 		if (gamedata->pendingkeyrounds == 0
-			|| RRAP_ChaoKeyCount() >= GDMAX_CHAOKEYS
+			|| (!make_hints && RRAP_ChaoKeyCount() >= GDMAX_CHAOKEYS)
 			|| keygen_rate == 0)
 		{
 			gamedata->keyspending = 0;
 		}
 		else
 		{
-			while ((gamedata->keyspending + RRAP_ChaoKeyCount()) < GDMAX_CHAOKEYS
-				&& ((gamedata->pendingkeyrounds + gamedata->pendingkeyroundoffset) / keygen_rate) > gamedata->keyspending)
+			while (
+					(make_hints || (gamedata->keyspending + RRAP_ChaoKeyCount()) < GDMAX_CHAOKEYS)
+					&& ((gamedata->pendingkeyrounds + gamedata->pendingkeyroundoffset) / keygen_rate) > gamedata->keyspending
+				)
 			{
 				gamedata->keyspending++;
 				newkeys++;

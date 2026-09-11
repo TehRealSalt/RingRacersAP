@@ -313,6 +313,9 @@ struct GamedataJson final
 	HashMap<String, GamedataCupJson> cups;
 	Vector<GamedataSealedSwapJson> sealedswaps;
 
+	// [RRAP]
+	HashMap<String, uint8_t> ap_check_status;
+
 	SRB2_JSON_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(
 		GamedataJson,
 		playtime,
@@ -339,7 +342,8 @@ struct GamedataJson final
 		maps,
 		spraycans,
 		cups,
-		sealedswaps
+		sealedswaps,
+		ap_check_status
 	)
 };
 

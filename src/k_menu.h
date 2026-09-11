@@ -1507,6 +1507,8 @@ extern struct challengesmenu_s {
 	boolean cache_secondrowlocked;
 
 	patch_t *tile_category[NUM_CHALLENGE_CATEGORIES][2];
+
+	INT32 hint_focus;
 } challengesmenu;
 
 menu_t *M_InterruptMenuWithChallenges(menu_t *desiredmenu);

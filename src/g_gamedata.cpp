@@ -261,6 +261,9 @@ void srb2::save_ng_gamedata()
 		ng.sealedswaps.emplace_back(std::move(sealedswap));
 	}
 
+	// [RRAP]
+	RRAP_SaveCheckStatus(ng.ap_check_status);
+
 	String gamedataname_s {gamedatafilename};
 	String savepath_string = srb2::format("{}/{}", srb2home, gamedataname_s);
 	String baksavepath_string = srb2::format("{}/{}.bak", srb2home, gamedataname_s);
@@ -879,6 +882,9 @@ void srb2::load_ng_gamedata()
 			gamedata->sealedswaps[i] = cup;
 		}
 	}
+
+	// [RRAP]
+	RRAP_LoadCheckStatus(js.ap_check_status);
 
 #if 0 // [RRAP]
 	UINT32 chao_key_rounds = GDCONVERT_ROUNDSTOKEY;
