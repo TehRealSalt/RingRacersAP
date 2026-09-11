@@ -1,127 +1,173 @@
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
+import dataclasses
 
-from BaseClasses import CollectionState, LocationProgressType
-from worlds.generic.Rules import add_rule, set_rule
+from typing import TYPE_CHECKING
+from typing_extensions import override
+
+from BaseClasses import LocationProgressType
+from rule_builder.options import OptionFilter
+from rule_builder.rules import (
+    Rule,
+    True_, False_,
+    Has, HasAll, HasAny,
+    HasGroup, HasGroupUnique,
+    CanReachRegion
+)
 
 from . import regions, locations, items, jsondata
+from .options import CharWinsCount
 
 if TYPE_CHECKING:
     from .world import RingRacersWorld
 
 
-def map_mystic_melody(state: CollectionState, map_name: str, player: int) -> bool:
-    return (
-        state.has("Follower: Mystic Melody", player)
-        and state.can_reach_region(map_name, player)
-    )
+@dataclasses.dataclass()
+class HaveGroupPercentage(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Racers"):
+    item_name_group: str
+    percent: int | FieldResolver = 1
+
+    @override
+    def _instantiate(self, world: "RingRacersWorld") -> Rule.Resolved:
+        if self.percent <= 0:
+            return True_().resolve(world)
+
+        if self.percent > 100:
+            return False_().resolve(world)
+
+        item_names = tuple(sorted(world.item_name_groups[self.item_name_group]))
+        total = len(item_names)
+
+        # +99 so that we round up
+        count = ((self.percent + 99) * total) // 100
+
+        return HasGroupUnique(self.item_name_group, count).resolve(world)
 
 
-def map_time_attack(state: CollectionState, map_name: str, player: int) -> bool:
-    return (
-        state.has("Time Attack Mode", player)
-        and state.can_reach_region(map_name, player)
-    )
+@dataclasses.dataclass()
+class DriverWins(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Racers"):
+    driver_item: str
+
+    @override
+    def _instantiate(self, world: "RingRacersWorld") -> Rule.Resolved:
+        return (Has(self.driver_item) & OptionFilter(CharWinsCount, 0, operator="gt")).resolve(world)
 
 
-def map_prison_break(state: CollectionState, map_name: str, player: int) -> bool:
-    return (
-        state.has("Prison Break Mode", player)
-        and state.can_reach_region(map_name, player)
-    )
+@dataclasses.dataclass()
+class MapMysticMelody(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Racers"):
+    map_name: str
+
+    @override
+    def _instantiate(self, world: "RingRacersWorld") -> Rule.Resolved:
+        return (Has("Follower: Mystic Melody") & CanReachRegion(self.map_name)).resolve(world)
 
 
-def map_spb_attack(state: CollectionState, map_name: str, player: int) -> bool:
-    return (
-        state.has("SPB Attack Mode", player)
-        and state.can_reach_region(map_name, player)
-    )
+@dataclasses.dataclass()
+class MapTimeAttack(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Racers"):
+    map_name: str
+
+    @override
+    def _instantiate(self, world: "RingRacersWorld") -> Rule.Resolved:
+        return (Has("Time Attack Mode") & CanReachRegion(self.map_name)).resolve(world)
 
 
-def can_reach_sealed_star(state: CollectionState, player: int) -> bool:
-    return state.has("!Sealed Star Reachable", player)
+@dataclasses.dataclass()
+class MapPrisonBreak(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Racers"):
+    map_name: str
+
+    @override
+    def _instantiate(self, world: "RingRacersWorld") -> Rule.Resolved:
+        return (Has("Prison Break Mode") & CanReachRegion(self.map_name)).resolve(world)
 
 
-def have_all_cups(state: CollectionState, player: int) -> bool:
-    world: RingRacersWorld = state.multiworld.worlds[player]
-    return state.has_all(world.progressive_item_mapping["Progressive Cup Access"], player)
+@dataclasses.dataclass()
+class MapSPBAttack(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Racers"):
+    map_name: str
+
+    @override
+    def _instantiate(self, world: "RingRacersWorld") -> Rule.Resolved:
+        return (HasAll("Time Attack Mode", "SPB Attack Mode") & CanReachRegion(self.map_name)).resolve(world)
 
 
-def have_all_maps_but_test_run(state: CollectionState, player: int) -> bool:
-    all_access_items = []
-
-    world: RingRacersWorld = state.multiworld.worlds[player]
-    all_access_items += world.progressive_item_mapping["Progressive Cup Access"]
-    all_access_items += list(world.item_name_groups["Maps"])
-    all_access_items.remove("Test Run Access")
-
-    return state.has_all(all_access_items, player)
+@dataclasses.dataclass()
+class HasAllCups(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Racers"):
+    @override
+    def _instantiate(self, world: "RingRacersWorld") -> Rule.Resolved:
+        return HasAll(*world.progressive_item_mapping["Progressive Cup Access"]).resolve(world)
 
 
-def have_ordered_cups(state: CollectionState, player: int, cup_count: int) -> bool:
-    world: RingRacersWorld = state.multiworld.worlds[player]
-    return state.has_all(world.progressive_item_mapping["Progressive Cup Access"][:cup_count], player)
+@dataclasses.dataclass()
+class HasAllMaps(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Racers"):
+    exclude_map_name: str
+
+    @override
+    def _instantiate(self, world: "RingRacersWorld") -> Rule.Resolved:
+        all_access_items = []
+
+        all_access_items += world.progressive_item_mapping["Progressive Cup Access"]
+        all_access_items += list(world.item_name_groups["Maps"])
+        all_access_items.remove(self.exclude_map_name)
+
+        return HasAll(*all_access_items).resolve(world)
 
 
-def can_reach_chaos_emeralds(state: CollectionState, player: int) -> bool:
-    # TODO: Might be better to check the reachability of the first 7 cups -> Sealed Star entrances themselves?
-    return have_ordered_cups(state, player, 7)
+@dataclasses.dataclass()
+class HasOrderedCups(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Racers"):
+    cup_count: int
+
+    @override
+    def _instantiate(self, world: "RingRacersWorld") -> Rule.Resolved:
+        return HasAll(*world.progressive_item_mapping["Progressive Cup Access"][:self.cup_count]).resolve(world)
 
 
-def can_reach_all_emeralds(state: CollectionState, player: int) -> bool:
-    # TODO: Ditto
-    return have_ordered_cups(state, player, 14)
+@dataclasses.dataclass()
+class HasChaosEmeralds(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Racers"):
+    @override
+    def _instantiate(self, world: "RingRacersWorld") -> Rule.Resolved:
+        # TODO: Might be better to check the reachability of the first 7 cups -> Sealed Star entrances themselves?
+        return HasOrderedCups(7).resolve(world)
 
 
-def have_cup(state: CollectionState, player: int, cup_name: str) -> bool:
-    # was doing something different earlier
-    return state.has(cup_name, player)
+@dataclasses.dataclass()
+class HasAllEmeralds(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Racers"):
+    @override
+    def _instantiate(self, world: "RingRacersWorld") -> Rule.Resolved:
+        # TODO: Might be better to check the reachability of the first 7 cups -> Sealed Star entrances themselves?
+        return HasOrderedCups(14).resolve(world)
 
 
-def have_vicious_mode(state: CollectionState, player: int) -> bool:
-    return state.has("Gear 3 + GP Vicious Mode", player)
+@dataclasses.dataclass()
+class HaveVicious(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Racers"):
+    @override
+    def _instantiate(self, world: "RingRacersWorld") -> Rule.Resolved:
+        return Has("Gear 3 + GP Vicious Mode").resolve(world)
 
 
-def have_master_mode(state: CollectionState, player: int) -> bool:
-    return state.has_all(("Gear 3 + GP Vicious Mode", "GP Master Mode"), player) # Menu flow requires Vicious accessible too
+@dataclasses.dataclass()
+class HaveMaster(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Racers"):
+    @override
+    def _instantiate(self, world: "RingRacersWorld") -> Rule.Resolved:
+        # Menu flow requires Vicious be accessible too
+        return HasAll("Gear 3 + GP Vicious Mode", "GP Master Mode").resolve(world)
 
 
-def enough_medals(state: CollectionState, count: int, player: int) -> bool:
-    return state.has("!Medal", player, count)
+@dataclasses.dataclass()
+class HasMedals(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Racers"):
+    count: int
+
+    @override
+    def _instantiate(self, world: "RingRacersWorld") -> Rule.Resolved:
+        # may change later
+        return Has("!Medal", count=self.count).resolve(world)
 
 
-def have_all_guest_drivers(state: CollectionState, player: int) -> bool:
-    # Not including Trouble Bruin is intentional, but keep an
-    # eye on if the main game fixes this issue
-    return state.has_all((
-        "Driver: AiAi",
-        "Driver: Aigis",
-        "Driver: Arle",
-        "Driver: Azusa Miura",
-        "Driver: Billy Hatcher",
-        "Driver: Carol",
-        "Driver: Chuchu",
-        "Driver: Ecco",
-        "Driver: Gum",
-        "Driver: Headdy",
-        "Driver: Jack Frost",
-        "Driver: Mail",
-        "Driver: NiGHTS",
-        "Driver: Orta",
-        "Driver: Pulseman",
-        "Driver: Rappy",
-        "Driver: Sakura Shinguji",
-        "Driver: Vectorman",
-        "Driver: Wonder Boy"
-    ), player)
-
-
-def have_group_percentage(state: CollectionState, group: str, player: int, requirement: int) -> bool:
-    unlocked = state.count_group(group, player)
-    total = len(state.multiworld.worlds[player].item_name_groups[group])
-    return (100 * unlocked) >= (total * requirement)
+@dataclasses.dataclass()
+class CanReachSealedStar(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Racers"):
+    @override
+    def _instantiate(self, world: "RingRacersWorld") -> Rule.Resolved:
+        # may change later
+        return Has("!Sealed Star Reachable").resolve(world)
 
 
 def set_all_rules(world: RingRacersWorld) -> None:
@@ -137,11 +183,7 @@ def set_all_entrance_rules(world: RingRacersWorld) -> None:
         access_item = cup_def.get("item", None)
         if access_item:
             cup_entrance_name = "Cup Select to " + cup_def["label"]
-            set_rule(
-                world.get_entrance(cup_entrance_name),
-                lambda state, item=access_item:
-                    state.has(item, world.player)
-            )
+            world.set_rule(world.get_entrance(cup_entrance_name), Has(access_item))
 
     for index, map_def in jsondata.rr_map_defs.items():
         access_item = map_def.get("item", None)
@@ -154,221 +196,179 @@ def set_all_entrance_rules(world: RingRacersWorld) -> None:
                 continue
 
             map_entrance = world.get_entrance(map_entrance_name)
-            set_rule(
-                map_entrance,
-                lambda state, item=access_item:
-                    state.has(item, world.player)
-            )
+            map_rule = Has(access_item)
 
-            if (world.options.simple_map_access
-            and not map_def.get("no_visit_needed", False)):
-                add_rule(
-                    map_entrance,
-                    lambda state, region=map_def["label"]:
-                        state.can_reach_region(region, world.player)
-                )
+            if world.options.simple_map_access and not map_def.get("no_visit_needed", False):
+                map_rule &= CanReachRegion(map_def["label"])
+
+            world.set_rule(map_entrance, map_rule)
 
 
 def set_driver_challenge_location_rules(world: RingRacersWorld) -> None:
-    set_rule(
+    logging.debug('RingRacers:: Setting driver challenge rules...')
+
+    world.set_rule(
         world.get_location("Challenge - Driver: AiAi"),
-        lambda state:
-            have_vicious_mode(state, world.player)
-            and state.can_reach_region("Monkey Mall", world.player)
+        HaveVicious() & CanReachRegion("Monkey Mall")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Aigis"),
-        lambda state:
-            state.can_reach_region("Operator's Overspace", world.player)
+        CanReachRegion("Operator's Overspace")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Azusa Miura"),
-        lambda state:
-            (state.has("Driver: Honey", world.player) and state.can_reach_region("765 Stadium", world.player))
-            or map_mystic_melody(state, "765 Stadium", world.player)
+        (Has("Driver: Honey") & CanReachRegion("765 Stadium")) | MapMysticMelody("765 Stadium")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Arle"),
-        lambda state:
-            map_mystic_melody(state, "Melty Manor", world.player)
+        MapMysticMelody("Melty Manor")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Bark"),
-        lambda state:
-            map_time_attack(state, "Sub-Zero Peak", world.player)
+        MapTimeAttack("Sub-Zero Peak") | DriverWins("Driver: Bean")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Battle Kukku XV"),
-        lambda state:
-            map_time_attack(state, "Vermilion Vessel", world.player)
+        MapTimeAttack("Vermilion Vessel") | DriverWins("Driver: Tails")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Bean"),
-        lambda state:
-            state.can_reach_region("Tinkerer's Arena", world.player)
+        CanReachRegion("Tinkerer's Arena") | DriverWins("Driver: Bark")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Big"),
-        lambda state:
-            state.can_reach_region("Emerald Coast", world.player)
+        CanReachRegion("Emerald Coast")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Billy Hatcher"),
-        lambda state:
-            state.can_reach_region("Joypolis", world.player)
+        CanReachRegion("Joypolis")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Blaze"),
-        lambda state:
-            map_time_attack(state, "Blizzard Peaks", world.player)
+        MapTimeAttack("Blizzard Peaks") | DriverWins("Driver: Silver")
     )
 
     #
     # "Challenge - Driver: Bomb" is always possible, currently
     #
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Carol"),
-        lambda state:
-            state.can_reach_region("Aqua Tunnel", world.player)
+        CanReachRegion("Aqua Tunnel")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Caterkiller"),
-        lambda state:
-            state.has("Driver: Dr. Eggman", world.player) and state.can_reach_region("Desert Palace", world.player)
+        (Has("Driver: Dr. Eggman") & CanReachRegion("Desert Palace")) | DriverWins("Driver: Motobug")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Chao"),
-        lambda state:
-            state.has("Follower: Chao Egg", world.player)
-            or map_mystic_melody(state, "City Escape", world.player)
+        Has("Follower: Chao Egg") | MapMysticMelody("City Escape")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Chaos Zero"),
-        lambda state:
-            state.has("Driver: Sonic", world.player)
-            and can_reach_sealed_star(state, world.player)
+        (Has("Driver: Sonic") & CanReachSealedStar()) | DriverWins("Driver: Tikal")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Charmy"),
-        lambda state:
-            map_time_attack(state, "Isolated Island", world.player)
+        MapTimeAttack("Isolated Island") | DriverWins("Driver: Espio")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Chuchu"),
-        lambda state:
-            state.can_reach_region("Neon Resort", world.player)
+        CanReachRegion("Neon Resort")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Cluckoid"),
-        lambda state:
-            state.can_reach_region("Tree Ring", world.player)
+        CanReachRegion("Tree Ring")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Cream"),
-        lambda state:
-            state.has("Driver: Blaze", world.player)
-            and state.can_reach_region("Leaf Storm", world.player)
+        Has("Driver: Blaze") & CanReachRegion("Leaf Storm")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Ecco"),
-        lambda state:
-            state.can_reach_region("Azure Axiom", world.player)
+        CanReachRegion("Azure Axiom")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Eggrobo"),
-        lambda state:
-            state.has("Driver: Knuckles", world.player)
+        Has("Driver: Knuckles")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Emerl"),
-        lambda state:
-            state.can_reach_region("Tails' Lab", world.player)
+        CanReachRegion("Tails' Lab")
     )
 
     #
     # "Challenge - Driver: Espio" is always possible, currently
     #
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Flicky"),
-        lambda state:
-            state.has("Driver: Motobug", world.player)
+        Has("Driver: Motobug")
     )
 
     if locations.location_name_allowed(world, "Challenge - Driver: Gum"):
         gum_location = world.get_location("Challenge - Driver: Gum")
-        set_rule(
+        world.set_rule(
             gum_location,
-            lambda state:
-                have_group_percentage(state, "Spray Cans", world.player, 75)
+            HaveGroupPercentage("Spray Cans", 75)
         )
         # Requires over 50% of colors, exclude
         gum_location.progress_type = LocationProgressType.EXCLUDED
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Gutbuster"),
-        lambda state:
-            state.has_all(("Driver: Bomb", "Driver: Heavy"), world.player)
-            and map_time_attack(state, "Sundae Drive", world.player)
+        HasAll("Driver: Bomb", "Driver: Heavy") & MapTimeAttack("Sundae Drive")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Headdy"),
-        lambda state:
-            map_mystic_melody(state, "Northern District", world.player)
+        MapMysticMelody("Northern District")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Heavy"),
-        lambda state:
-            map_prison_break(state, "Electra Clacker", world.player)
+        MapPrisonBreak("Electra Clacker") | DriverWins("Driver: Bomb")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Heavy Magician"),
-        lambda state:
-            have_group_percentage(state, "Drivers", world.player, 50)
+        HaveGroupPercentage("Drivers", 50)
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Honey"),
-        lambda state:
-            state.can_reach_region("Death Egg's Eye", world.player)
-            #or map_time_attack(state, "Death Egg's Eye", world.player)
+        CanReachRegion("Death Egg's Eye") # | MapTimeAttack("Death Egg's Eye")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Jack Frost"),
-        lambda state:
-            state.can_reach_region("SRB2 Frozen Night", world.player)
-            # Technically always possible to crash the game,
-            # but we probably don't want that in logic.
+        CanReachRegion("SRB2 Frozen Night")
+        # Technically always possible to crash the game,
+        # but we probably don't want that in logic.
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Jet"),
-        lambda state:
-            state.can_reach_region("Sky Babylon", world.player)
+        CanReachRegion("Sky Babylon")
     )
 
     #
@@ -385,277 +385,152 @@ def set_driver_challenge_location_rules(world: RingRacersWorld) -> None:
     # we need to be able to finish 50 race maps, which means we
     # need access to 10 cups.
     #
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Mail"),
-        lambda state:
-            state.has_group("Cups", world.player, 10)
+        HasGroup("Cups", 10)
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Maria"),
-        lambda state:
-            map_mystic_melody(state, "Lost Colony", world.player)
+        MapMysticMelody("Lost Colony")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Mecha Sonic"),
-        lambda state:
-            state.has("Driver: Knuckles", world.player)
-            and have_vicious_mode(state, world.player)
-            and state.can_reach_region("Sky Sanctuary", world.player)
+        HaveVicious() & Has("Driver: Knuckles") & CanReachRegion("Sky Sanctuary")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Metal Knuckles"),
-        lambda state:
-            state.has("Driver: Tails Doll", world.player)
+        Has("Driver: Tails Doll") | DriverWins("Driver: Metal Sonic")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: NiGHTS"),
-        lambda state:
-            map_mystic_melody(state, "Avant Garden", world.player)
+        MapMysticMelody("Avant Garden")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Orta"),
-        lambda state:
-            can_reach_sealed_star(state, world.player)
+        CanReachSealedStar()
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Pulseman"),
-        lambda state:
-            state.can_reach_region("Kodachrome Void", world.player)
+        CanReachRegion("Kodachrome Void")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Rappy"),
-        lambda state:
-            state.can_reach_region("Las Vegas", world.player)
+        CanReachRegion("Las Vegas")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Ray"),
-        lambda state:
-            state.has("Driver: Mighty", world.player)
+        Has("Driver: Mighty")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Redz"),
-        lambda state:
-            state.can_reach_region("Hidden Palace", world.player)
+        CanReachRegion("Hidden Palace")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Rouge"),
-        lambda state:
-            # Technically possible in Free Play, but it's inconvenient
-            # to access as a single player, so require Prison Break.
-            map_prison_break(state, "Security Hall", world.player)
+        # Technically possible in Free Play, but it's inconvenient
+        # to access as a single player, so require Prison Break.
+        MapPrisonBreak("Security Hall") | DriverWins("Driver: Knuckles")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Sakura Shinguji"),
-        lambda state:
-            state.can_reach_region("Hanagumi Hall", world.player)
+        CanReachRegion("Hanagumi Hall")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Shadow"),
-        lambda state:
-            state.can_reach_region("Lost Colony", world.player)
+        CanReachRegion("Lost Colony") | DriverWins("Driver: Sonic")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Silver"),
-        lambda state:
-            state.can_reach_region("Mega Collision Chaos", world.player)
+        CanReachRegion("Mega Collision Chaos") | DriverWins("Driver: Blaze")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Surge"),
-        lambda state:
-            map_mystic_melody(state, "Emerald Hill", world.player)
+        MapMysticMelody("Emerald Hill")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Tails Doll"),
-        lambda state:
-            map_mystic_melody(state, "Regal Ruin", world.player)
+        MapMysticMelody("Regal Ruin")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Tikal"),
-        lambda state:
-            map_mystic_melody(state, "Coastal Temple", world.player)
+        MapMysticMelody("Coastal Temple") | DriverWins("Driver: Chaos Zero")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Vectorman"),
-        lambda state:
-            state.can_reach_region("Dark Fortress", world.player)
+        CanReachRegion("Dark Fortress")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Whisper"),
-        lambda state:
-            state.can_reach_region("Withering Chateau", world.player)
+        CanReachRegion("Withering Chateau")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Wonder Boy"),
-        lambda state:
-            map_mystic_melody(state, "Darkvile Castle 2", world.player)
+        MapMysticMelody("Darkvile Castle 2")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Zipp"),
-        lambda state:
-            map_mystic_melody(state, "Hidden Palace", world.player)
+        MapMysticMelody("Hidden Palace")
     )
 
     ring_the_racer_location = world.get_location("Challenge - Driver: Ring the Racer")
-    set_rule(
+    world.set_rule(
         ring_the_racer_location,
-        lambda state:
-            state.has("Driver: Mail", world.player)
-            and state.can_reach_region("Sunbeam Paradise: Controls", world.player)
+        Has("Driver: Mail") & CanReachRegion("Sunbeam Paradise: Controls")
     )
     ring_the_racer_location.progress_type = LocationProgressType.EXCLUDED
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Driver: Trouble Bruin"),
-        lambda state:
-            state.has("Driver: Headdy", world.player)
-            and have_vicious_mode(state, world.player)
-            and state.can_reach_region("Trap Tower", world.player)
+        HaveVicious() & Has("Driver: Headdy") & CanReachRegion("Trap Tower")
     )
-
-    # Only include the character wins in logic if we nerf them
-    if world.options.character_wins_count > 0:
-        add_rule(
-            world.get_location("Challenge - Driver: Bark"),
-            lambda state:
-                state.has("Driver: Bean", world.player),
-            "or"
-        )
-
-        add_rule(
-            world.get_location("Challenge - Driver: Battle Kukku XV"),
-            lambda state:
-                state.has("Driver: Tails", world.player),
-            "or"
-        )
-
-        add_rule(
-            world.get_location("Challenge - Driver: Bean"),
-            lambda state:
-                state.has("Driver: Bark", world.player),
-            "or"
-        )
-
-        add_rule(
-            world.get_location("Challenge - Driver: Blaze"),
-            lambda state:
-                state.has("Driver: Silver", world.player),
-            "or"
-        )
-
-        add_rule(
-            world.get_location("Challenge - Driver: Caterkiller"),
-            lambda state:
-                state.has("Driver: Motobug", world.player),
-            "or"
-        )
-
-        add_rule(
-            world.get_location("Challenge - Driver: Chaos Zero"),
-            lambda state:
-                state.has("Driver: Tikal", world.player),
-            "or"
-        )
-
-        add_rule(
-            world.get_location("Challenge - Driver: Charmy"),
-            lambda state:
-                state.has("Driver: Espio", world.player),
-            "or"
-        )
-
-        add_rule(
-            world.get_location("Challenge - Driver: Heavy"),
-            lambda state:
-                state.has("Driver: Bomb", world.player),
-            "or"
-        )
-
-        add_rule(
-            world.get_location("Challenge - Driver: Metal Knuckles"),
-            lambda state:
-                state.has("Driver: Metal Sonic", world.player),
-            "or"
-        )
-
-        add_rule(
-            world.get_location("Challenge - Driver: Rouge"),
-            lambda state:
-                state.has("Driver: Knuckles", world.player),
-            "or"
-        )
-
-        add_rule(
-            world.get_location("Challenge - Driver: Shadow"),
-            lambda state:
-                state.has("Driver: Sonic", world.player),
-            "or"
-        )
-
-        add_rule(
-            world.get_location("Challenge - Driver: Silver"),
-            lambda state:
-                state.has("Driver: Blaze", world.player),
-            "or"
-        )
-
-        add_rule(
-            world.get_location("Challenge - Driver: Tikal"),
-            lambda state:
-                state.has("Driver: Chaos Zero", world.player),
-            "or"
-        )
 
 
 def set_follower_challenge_location_rules(world: RingRacersWorld) -> None:
-    set_rule(
+    logging.debug('RingRacers:: Setting follower challenge rules...')
+
+    world.set_rule(
         world.get_location("Challenge - Follower: Motobuddy"),
-        lambda state:
-            state.can_reach_region("Motobug Motorway", world.player)
+        CanReachRegion("Motobug Motorway")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Buzz Bomber"),
-        lambda state:
-            state.can_reach_region("Honeycomb Hollow", world.player)
+        CanReachRegion("Honeycomb Hollow")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Newtron"),
-        lambda state:
-            map_spb_attack(state, "Mega Green Hill", world.player)
+        MapSPBAttack("Mega Green Hill")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Orbinaut"),
-        lambda state:
-            can_reach_sealed_star(state, world.player)
+        CanReachSealedStar()
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Jaws"),
-        lambda state:
-            state.has("Driver: Sonic", world.player)
-            and state.can_reach_region("Labyrinth", world.player)
+        Has("Driver: Sonic") & CanReachRegion("Labyrinth")
     )
 
     #
@@ -669,207 +544,169 @@ def set_follower_challenge_location_rules(world: RingRacersWorld) -> None:
     motobricks_location = world.get_location("Challenge - Follower: Motobricks")
     motobricks_location.progress_type = LocationProgressType.EXCLUDED
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Uni-Uni"),
-        lambda state:
-            map_mystic_melody(state, "Star Light", world.player)
+        MapMysticMelody("Star Light")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Chaos Emerald"),
-        lambda state: # TODO: do we need to also check if we can reach the Sealed Stars themselves, too?
-            can_reach_chaos_emeralds(state, world.player)
+        HasChaosEmeralds()
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Anton"),
-        lambda state:
-            state.can_reach_region("Palmtree Panic", world.player)
+        CanReachRegion("Palmtree Panic")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Mosqui"),
-        lambda state:
-            state.has("Driver: Amy", world.player)
+        Has("Driver: Amy")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Ga"),
-        lambda state:
-            map_mystic_melody(state, "Collision Chaos", world.player)
+        MapMysticMelody("Collision Chaos")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Tonbo"),
-        lambda state:
-            map_spb_attack(state, "Lavender Shrine", world.player)
+        MapSPBAttack("Lavender Shrine")
     )
 
     #
     # "Challenge - Follower: Poh-Bee" is always possible, currently
     #
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Bata-pyon"),
-        lambda state:
-            state.can_reach_region("Spring Yard", world.player)
+        CanReachRegion("Spring Yard")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Kabasira"),
-        lambda state:
-            state.has("Driver: Metal Sonic", world.player)
+        Has("Driver: Metal Sonic")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Hotaru"),
-        lambda state:
-            state.can_reach_region("Trap Tower", world.player)
+        CanReachRegion("Trap Tower")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: UFO"),
-        lambda state:
-            (state.has("Driver: Silver", world.player) and state.can_reach_region("CD Special Stage 8", world.player))
-            or map_prison_break(state, "CD Special Stage 8", world.player)
+        (Has("Driver: Silver") & CanReachRegion("CD Special Stage 8")) | MapPrisonBreak("CD Special Stage 8")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Goddess"),
-        lambda state:
-            map_time_attack(state, "Angel Arrow Classic", world.player)
+        MapTimeAttack("Angel Arrow Classic")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Sol"),
-        lambda state:
-            map_time_attack(state, "Hill Top", world.player)
+        MapTimeAttack("Hill Top")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Flasher"),
-        lambda state:
-            state.can_reach_region("Mystic Cave", world.player)
+        CanReachRegion("Mystic Cave")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Jellygnite"),
-        lambda state:
-            (state.has("Encore Mode", world.player) and state.can_reach_region("Hydro City", world.player))
-            or map_mystic_melody(state, "Sunbeam Paradise: Controls", world.player)
+        (Has("Encore Mode") & CanReachRegion("Hydro City")) | MapMysticMelody("Sunbeam Paradise: Controls")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Aquis"),
-        lambda state:
-            map_mystic_melody(state, "Storm Rig", world.player)
+        MapMysticMelody("Storm Rig")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Octus"),
-        lambda state:
-            map_mystic_melody(state, "Rusty Rig", world.player)
+        MapMysticMelody("Rusty Rig")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Asteron"),
-        lambda state:
-            state.can_reach_region("Hard-Boiled Stadium", world.player)
+        CanReachRegion("Hard-Boiled Stadium")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Egg Pod"),
-        lambda state:
-            state.has("Driver: Dr. Eggman", world.player)
-            and state.can_reach_region("Metropolis", world.player)
+        Has("Driver: Dr. Eggman") & CanReachRegion("Metropolis")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Nebula"),
-        lambda state:
-            state.has("Follower: Tornado", world.player)
-            and state.can_reach_region("SilverCloud Island", world.player)
+        Has("Follower: Tornado") & CanReachRegion("SilverCloud Island")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Tornado"),
-        lambda state:
-            state.can_reach_region("Angel Island", world.player)
+        CanReachRegion("Angel Island")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Meramora Jr."),
-        lambda state:
-            state.has("Driver: Caterkiller", world.player)
-            and state.can_reach_region("Angel Island", world.player)
+        Has("Driver: Caterkiller") & CanReachRegion("Angel Island")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Buggernaut"),
-        lambda state:
-            state.can_reach_region("Pestilence", world.player)
+        CanReachRegion("Pestilence")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Bubbles"),
-        lambda state:
-            state.can_reach_region("Marble Garden", world.player)
+        CanReachRegion("Marble Garden")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Balloon"),
-        lambda state:
-            state.can_reach_region("Carnival Night", world.player)
+        CanReachRegion("Carnival Night")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Barrel"),
-        lambda state:
-            state.can_reach_region("Carnival Night", world.player)
+        CanReachRegion("Carnival Night")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Mushmeanie"),
-        lambda state:
-            (state.has("Driver: Cluckoid", world.player) and state.can_reach_region("Tree Ring", world.player))
-            or map_prison_break(state, "Fungal Dimension", world.player)
+        (Has("Driver: Cluckoid") & CanReachRegion("Tree Ring")) | MapPrisonBreak("Fungal Dimension")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Technosqueek"),
-        lambda state:
-            state.can_reach_region("Mega Flying Battery", world.player)
+        CanReachRegion("Mega Flying Battery")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Chainspike"),
-        lambda state:
-            state.can_reach_region("Death Egg", world.player)
+        CanReachRegion("Death Egg")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Spikebonker"),
-        lambda state:
-            state.can_reach_region("Death Egg", world.player)
+        CanReachRegion("Death Egg")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Hyudoro"),
-        lambda state:
-            state.can_reach_region("Mega Sandopolis", world.player)
+        CanReachRegion("Mega Sandopolis")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Super Emerald"),
-        lambda state:
-            can_reach_all_emeralds(state, world.player)
+        HasAllEmeralds()
     )
 
     spb_jr_location = world.get_location("Challenge - Follower: S.P.B. Jr.")
-    set_rule(
+    world.set_rule(
         spb_jr_location,
-        lambda state:
-            enough_medals(state, 777, world.player)
+        HasMedals(777)
     )
     # Requires over 50% of medals, exclude
     spb_jr_location.progress_type = LocationProgressType.EXCLUDED
@@ -877,159 +714,128 @@ def set_follower_challenge_location_rules(world: RingRacersWorld) -> None:
     # "Challenge - Follower: Prison Egg" has been nerfed to 40 Prisons rounds.
     # Getting this naturally expects 10 cups to be played in both Grand Prix
     # and in Prison Break Mode.
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Prison Egg"),
-        lambda state:
-            state.has_group("Cups", world.player, 10)
-            and state.has("Prison Break Mode", world.player)
+        HasGroup("Cups", 10) & Has("Prison Break Mode")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Burboom"),
-        lambda state:
-            state.has("Driver: Espio", world.player)
-            and state.can_reach_region("Isolated Island", world.player)
+        Has("Driver: Espio") & CanReachRegion("Isolated Island")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Bushbubble"),
-        lambda state:
-            state.can_reach_region("World 1 Map", world.player)
+        CanReachRegion("World 1 Map")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Gotcha"),
-        lambda state:
-            state.can_reach_region("Bigtime Breakdown", world.player)
+        CanReachRegion("Bigtime Breakdown")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Motorspike"),
-        lambda state:
-            state.has("Driver: Charmy", world.player)
+        Has("Driver: Charmy")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Piranhy"),
-        lambda state:
-            map_mystic_melody(state, "Sunbeam Paradise: Rings", world.player)
+        MapMysticMelody("Sunbeam Paradise: Rings")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Ticktock"),
-        lambda state:
-            map_time_attack(state, "Joypolis", world.player)
+        MapTimeAttack("Joypolis")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Scouter"),
-        lambda state:
-            state.has("Driver: Motobug", world.player)
-            and state.can_reach_region("Gems Museum", world.player)
+        Has("Driver: Motobug") & CanReachRegion("Gems Museum")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Snowman"),
-        lambda state:
-            state.can_reach_region("Blue Mountain 2", world.player)
+        CanReachRegion("Blue Mountain 2")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Firefly"),
-        lambda state:
-            state.has("Driver: Flicky", world.player)
-            and state.can_reach_region("SEGA Saturn", world.player)
+        Has("Driver: Flicky") & CanReachRegion("SEGA Saturn")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Whirl"),
-        lambda state:
-            state.can_reach_region("Gust Planet", world.player)
+        CanReachRegion("Gust Planet")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Mecha Hiyoko"),
-        lambda state:
-            state.can_reach_region("Aqueduct Crystal", world.player)
+        CanReachRegion("Aqueduct Crystal")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Silver Sonic"),
-        lambda state:
-            state.can_reach_region("Chaos Chute", world.player)
+        CanReachRegion("Chaos Chute")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Frogger"),
-        lambda state:
-            state.has_all(("Driver: Big", "Follower: Froggy"), world.player)
-            and state.can_reach_region("Wood", world.player)
+        HasAll("Driver: Big", "Follower: Froggy") & CanReachRegion("Wood")
     )
 
     #
     # "Challenge - Follower: Bombaberry" is always possible, currently
     #
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Spidal Tap"),
-        lambda state:
-            state.can_reach_region("Robotnik Winter", world.player)
+        CanReachRegion("Robotnik Winter")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Bomblur"),
-        lambda state:
-            have_vicious_mode(state, world.player)
-            and state.can_reach_region("Turquoise Hill", world.player)
+        HaveVicious() & CanReachRegion("Turquoise Hill")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Mukaka"),
-        lambda state:
-            state.has("Driver: Vectorman", world.player)
+        Has("Driver: Vectorman")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Sandoom"),
-        lambda state:
-            state.can_reach_region("Roasted Ruins", world.player)
+        CanReachRegion("Roasted Ruins")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Gaikoko"),
-        lambda state:
-            map_mystic_melody(state, "Haunted Ship", world.player)
+        MapMysticMelody("Haunted Ship")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Chao"),
-        lambda state:
-            state.has("Follower: Chao Egg", world.player)
+        Has("Follower: Chao Egg")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Chao Egg"),
-        lambda state:
-            state.can_reach_region("Barrier Cup", world.player)
+        CanReachRegion("Barrier Cup")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Froggy"),
-        lambda state:
-            state.can_reach_region("Emerald Coast", world.player)
+        CanReachRegion("Emerald Coast")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Spinner"),
-        lambda state:
-            state.has("Driver: Sonic", world.player)
-            and state.can_reach_region("Speed Highway", world.player)
+        Has("Driver: Sonic") & CanReachRegion("Speed Highway")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Kart Kiki"),
-        lambda state:
-            state.has("Driver: Metal Sonic", world.player)
+        Has("Driver: Metal Sonic")
     )
 
     #
@@ -1038,441 +844,374 @@ def set_follower_challenge_location_rules(world: RingRacersWorld) -> None:
     # make it less annoying.
     #
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Hint Orb"),
-        lambda state:
-            state.has("Driver: Tikal", world.player)
-            and can_reach_sealed_star(state, world.player)
+        Has("Driver: Tikal") & CanReachSealedStar()
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Jet Booster"),
-        lambda state:
-            state.can_reach_region("Hot Shelter", world.player)
+        CanReachRegion("Hot Shelter")
     )
 
     chaclon_location = world.get_location("Challenge - Follower: Chaclon")
-    set_rule(
+    world.set_rule(
         chaclon_location,
-        lambda state:
-            have_master_mode(state, world.player)
-            and state.can_reach_region("Pico Park", world.player)
+        HaveMaster() & CanReachRegion("Pico Park")
     )
 
     #if (medalsanity):
     #    add_rule(
     #        chaclon_location,
-    #        lambda state:
-    #            enough_medals(state, 200, world.player),
+    #        HasMedals(200),
     #        "or"
     #    )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Hero Chao"),
-        lambda state:
-            state.has_all(("Driver: Sonic", "Follower: Chao"), world.player)
-            and state.can_reach_region("Hero Chao Garden", world.player)
+        HasAll("Driver: Sonic", "Follower: Chao") & CanReachRegion("Hero Chao Garden")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Dark Chao"),
-        lambda state:
-            state.has_all(("Driver: Shadow", "Follower: Chao"), world.player)
-            and state.can_reach_region("Dark Chao Garden", world.player)
+        HasAll("Driver: Shadow", "Follower: Chao") & CanReachRegion("Dark Chao Garden")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Mono Beetle"),
-        lambda state:
-            state.can_reach_region("City Escape", world.player)
+        CanReachRegion("City Escape")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Gold Beetle"),
-        lambda state:
-            state.can_reach_region("City Escape", world.player)
+        CanReachRegion("City Escape")
     )
 
     #
     # "Challenge - Follower: Attack Boo" is always possible, currently
     #
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Boo"),
-        lambda state:
-            state.has("Driver: Rouge", world.player)
-            and state.can_reach_region("Darkvile Castle 1", world.player)
+        Has("Driver: Rouge") & CanReachRegion("Darkvile Castle 1")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Chaos Drive"),
-        lambda state:
-            can_reach_sealed_star(state, world.player)
+        CanReachSealedStar()
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Emerald Radar"),
-        lambda state:
-            state.has("Driver: Knuckles", world.player)
-            and state.can_reach_region("Meteor Herd", world.player)
+        Has("Driver: Knuckles") & CanReachRegion("Meteor Herd")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Mystic Melody"),
-        lambda state:
-            state.can_reach_region("Lost Colony", world.player)
+        CanReachRegion("Lost Colony")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Cheese"),
-        lambda state:
-            state.has("Driver: Cream", world.player)
+        Has("Driver: Cream")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Egg Flapper"),
-        lambda state:
-            map_prison_break(state, "Power Plant", world.player)
+        MapPrisonBreak("Power Plant")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Klagen"),
-        lambda state:
-            state.can_reach_region("Water Palace", world.player)
+        CanReachRegion("Water Palace")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Gold Klagen"),
-        lambda state:
-            map_time_attack(state, "Water Palace", world.player)
+        MapTimeAttack("Water Palace")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Hermit Crab"),
-        lambda state:
-            state.can_reach_region("Sunbeam Paradise: Brakes", world.player)
+        CanReachRegion("Sunbeam Paradise: Brakes")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Splats"),
-        lambda state:
-            map_mystic_melody(state, "Press Garden", world.player)
+        MapMysticMelody("Press Garden")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Marble UAP"),
-        lambda state:
-            map_prison_break(state, "Mega Marble", world.player)
+        MapPrisonBreak("Mega Marble")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Claw Guy"),
-        lambda state:
-            state.can_reach_region("Advent Angel", world.player)
+        CanReachRegion("Advent Angel")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Bubbler's Mother"),
-        lambda state:
-            map_spb_attack(state, "Chemical Facility", world.player)
+        MapSPBAttack("Chemical Facility")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Spinpole"),
-        lambda state:
-            state.can_reach_region("Vermilion Vessel", world.player)
+        CanReachRegion("Vermilion Vessel")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Flysquid"),
-        lambda state:
-            state.can_reach_region("Hydro Plant", world.player)
+        CanReachRegion("Hydro Plant")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Final Duck"),
-        lambda state:
-            state.has("Driver: Billy Hatcher", world.player)
-            and state.can_reach_region("Kodachrome Void", world.player)
+        Has("Driver: Billy Hatcher") & CanReachRegion("Kodachrome Void")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Tridrill"),
-        lambda state:
-            have_vicious_mode(state, world.player)
-            and state.can_reach_region("Rumble Ridge", world.player)
+        HaveVicious() & CanReachRegion("Rumble Ridge")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Cappy"),
-        lambda state:
-            have_vicious_mode(state, world.player)
-            and state.can_reach_region("Recycle B Cup", world.player)
+        HaveVicious() & CanReachRegion("Recycle B Cup")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Jetarang"),
-        lambda state:
-            state.can_reach_region("Recycle A Cup", world.player)
+        CanReachRegion("Recycle A Cup")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Balldron"),
-        lambda state:
-            state.has("Driver: Metal Knuckles", world.player)
-            and state.can_reach_region("Crimson Core", world.player)
+        Has("Driver: Metal Knuckles") & CanReachRegion("Crimson Core")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Bomber"),
-        lambda state:
-            have_vicious_mode(state, world.player)
-            and state.can_reach_region("Ice Paradise", world.player)
+        HaveVicious() & CanReachRegion("Ice Paradise")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Gyro"),
-        lambda state:
-            state.can_reach_region("Gravtech Dimension 5", world.player)
+        CanReachRegion("Gravtech Dimension 5")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: SRB1 Crawla"),
-        lambda state:
-            have_vicious_mode(state, world.player)
-            and state.can_reach_region("SRB2 Frozen Night", world.player)
-            and (
-                state.has_group("Engine Class C", world.player)
-                or state.has_group("Engine Class F", world.player)
-                or state.has_group("Engine Class I", world.player)
-            )
+        HaveVicious() & CanReachRegion("SRB2 Frozen Night") & (HasGroup("Engine Class C") | HasGroup("Engine Class F") | HasGroup("Engine Class I"))
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: GuardRobo"),
-        lambda state:
-            map_mystic_melody(state, "Technology Tundra", world.player)
+        MapMysticMelody("Technology Tundra")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: HotRobo"),
-        lambda state:
-            state.can_reach_region("Mega Lava Reef", world.player)
+        CanReachRegion("Mega Lava Reef")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Pyrex"),
-        lambda state:
-            state.can_reach_region("Mega Cup", world.player)
+        CanReachRegion("Mega Cup")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Spybot 2000"),
-        lambda state:
-            state.can_reach_region("Thunder Piston", world.player)
+        CanReachRegion("Thunder Piston")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: SRB2 Crawla"),
-        lambda state:
-            state.has("Driver: Bomb", world.player)
-            and state.can_reach_region("SRB2 Meadow Match", world.player)
+        Has("Driver: Bomb") & CanReachRegion("SRB2 Meadow Match")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Mean Bean"),
-        lambda state:
-            state.has_all(("Driver: Dr. Eggman", "Follower: Has Bean"), world.player)
-            and state.can_reach_region("Egg Cup", world.player)
+        HasAll("Driver: Dr. Eggman", "Follower: Has Bean") & CanReachRegion("Egg Cup")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: C.H.R.O.M.E."),
-        lambda state:
-            state.can_reach_region("Virtual Highway", world.player)
+        CanReachRegion("Virtual Highway")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Tridentz"),
-        lambda state:
-            state.can_reach_region("Nova Shore", world.player)
+        CanReachRegion("Nova Shore")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Stegospike"),
-        lambda state:
-            state.has("Driver: Redz", world.player)
-            and state.can_reach_region("Nova Shore", world.player)
+        Has("Driver: Redz") & CanReachRegion("Nova Shore")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Flicky Turncoat"),
-        lambda state:
-            state.has("Driver: Flicky", world.player)
+        Has("Driver: Flicky")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Manegg"),
-        lambda state:
-            map_mystic_melody(state, "Nova Shore", world.player)
+        MapMysticMelody("Nova Shore")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Blend Eye"),
-        lambda state:
-            state.can_reach_region("Adventure Example", world.player)
+        CanReachRegion("Adventure Example")
     )
 
     #
     # "Challenge - Follower: Flicky" is always possible, currently
     #
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Red Flicky"),
-        lambda state:
-            state.can_reach_region("Scarlet Gardens", world.player)
+        CanReachRegion("Scarlet Gardens")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Pink Flicky"),
-        lambda state:
-            state.can_reach_region("Diamond Dust", world.player)
+        CanReachRegion("Diamond Dust")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Green Flicky"),
-        lambda state:
-            state.can_reach_region("Regal Ruin", world.player)
+        CanReachRegion("Regal Ruin")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Clucky"),
-        lambda state:
-            state.has("Driver: Cluckoid", world.player)
+        Has("Driver: Cluckoid")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Fish"),
-        lambda state:
-            state.can_reach_region("Mega Aqua Lake", world.player)
+        CanReachRegion("Mega Aqua Lake")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Puffin"),
-        lambda state:
-            state.can_reach_region("Sub-Zero Peak", world.player)
+        CanReachRegion("Sub-Zero Peak")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Dove"),
-        lambda state:
-            state.can_reach_region("Flash Cup", world.player)
+        CanReachRegion("Flash Cup")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Canary"),
-        lambda state:
-            state.can_reach_region("Endless Mine 1", world.player)
-            and state.has_any(("Driver: Billy Hatcher", "Driver: Motobug"), world.player)
+        CanReachRegion("Endless Mine 1") & HasAny("Driver: Billy Hatcher", "Driver: Motobug")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Bat"),
-        lambda state:
-            state.can_reach_region("Darkvile Castle 2", world.player)
+        CanReachRegion("Darkvile Castle 2")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Has Bean"),
-        lambda state:
-            state.has("Driver: Arle", world.player)
+        Has("Driver: Arle")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Nomi"),
-        lambda state:
-            state.has("Driver: Arle", world.player)
+        Has("Driver: Arle")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Glyph"),
-        lambda state:
-            state.has("Driver: Ecco", world.player)
-            and state.can_reach_region("Crystal Island", world.player)
+        Has("Driver: Ecco") & CanReachRegion("Crystal Island")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Asterite"),
-        lambda state:
-            map_mystic_melody(state, "Azure Axiom", world.player)
+        MapMysticMelody("Azure Axiom")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Controller"),
-        lambda state:
-            have_master_mode(state, world.player)
-            and can_reach_all_emeralds(state, world.player)
+        HaveMaster() & HasAllEmeralds()
     )
 
-    set_rule(
+    # Not including Trouble Bruin is intentional, but keep an
+    # eye on if the main game fixes this issue
+    # TODO: make "Guest Driver" a group?
+    world.set_rule(
         world.get_location("Challenge - Follower: Orblet"),
-        lambda state:
-            have_all_guest_drivers(state, world.player)
+        HasAll(
+            "Driver: AiAi",
+            "Driver: Aigis",
+            "Driver: Arle",
+            "Driver: Azusa Miura",
+            "Driver: Billy Hatcher",
+            "Driver: Carol",
+            "Driver: Chuchu",
+            "Driver: Ecco",
+            "Driver: Gum",
+            "Driver: Headdy",
+            "Driver: Jack Frost",
+            "Driver: Mail",
+            "Driver: NiGHTS",
+            "Driver: Orta",
+            "Driver: Pulseman",
+            "Driver: Rappy",
+            "Driver: Sakura Shinguji",
+            "Driver: Vectorman",
+            "Driver: Wonder Boy"
+        )
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Kobu"),
-        lambda state:
-            state.can_reach_region("Hanagumi Hall", world.player)
+        CanReachRegion("Hanagumi Hall")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: The Cake From Hell"),
-        lambda state:
-            state.has("Driver: Gutbuster", world.player)
-            and state.can_reach_region("Spring Cup", world.player)
+        Has("Driver: Gutbuster") & CanReachRegion("Spring Cup")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Billiards Cactus"),
-        lambda state:
-            state.has("Driver: AiAi", world.player)
-            and state.can_reach_region("Mirage Saloon", world.player)
+        Has("Driver: AiAi") & CanReachRegion("Mirage Saloon")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Mag"),
-        lambda state:
-            map_mystic_melody(state, "Las Vegas", world.player)
+        MapMysticMelody("Las Vegas")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Bacura"),
-        lambda state:
-            map_prison_break(state, "Media Studio", world.player)
+        MapPrisonBreak("Media Studio")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Cacodemon"),
-        lambda state:
-            map_prison_break(state, "Dead Simple", world.player)
+        MapPrisonBreak("Dead Simple")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Shade Core"),
-        lambda state:
-            state.has("Driver: Carol", world.player)
-            and state.can_reach_region("Aqua Tunnel", world.player)
+        Has("Driver: Carol") & CanReachRegion("Aqua Tunnel")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Follower: Ancient Gear"),
-        lambda state:
-            state.can_reach_region("The Egg Carrier: Playground", world.player)
+        CanReachRegion("The Egg Carrier: Playground")
     )
 
 
 def set_cup_challenge_location_rules(world: RingRacersWorld) -> None:
+    logging.debug('RingRacers:: Setting cup challenge rules...')
+
     #
     # "Challenge - Ring Cup" is always possible, currently
     #
@@ -1480,90 +1219,75 @@ def set_cup_challenge_location_rules(world: RingRacersWorld) -> None:
     #
     # Page 1-1's challenges: beat the previous cup
     #
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Sneaker Cup"),
-        lambda state:
-            have_cup(state, world.player, "Ring Cup Access")
+        Has("Ring Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Spring Cup"),
-        lambda state:
-            have_cup(state, world.player, "Sneaker Cup Access")
+        Has("Sneaker Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Barrier Cup"),
-        lambda state:
-            have_cup(state, world.player, "Spring Cup Access")
+        Has("Spring Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Invincible Cup"),
-        lambda state:
-            have_cup(state, world.player, "Barrier Cup Access")
+        Has("Barrier Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Emerald Cup"),
-        lambda state:
-            have_cup(state, world.player, "Invincible Cup Access")
+        Has("Invincible Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Extra Cup"),
-        lambda state:
-            have_cup(state, world.player, "Emerald Cup Access")
-            and state.can_reach_region("Sunbeam Paradise: Brakes", world.player)
+        Has("Emerald Cup Access") & CanReachRegion("Sunbeam Paradise: Brakes")
     )
 
     #
     # Page 1-2's challenges: beat Extra cup
     #
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - S.P.B. Cup"),
-        lambda state:
-            have_cup(state, world.player, "Extra Cup Access")
+        Has("Extra Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Rocket Cup"),
-        lambda state:
-            have_cup(state, world.player, "Extra Cup Access")
+        Has("Extra Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Aqua Cup"),
-        lambda state:
-            have_cup(state, world.player, "Extra Cup Access")
+        Has("Extra Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Lightning Cup"),
-        lambda state:
-            have_cup(state, world.player, "Extra Cup Access")
+        Has("Extra Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Flame Cup"),
-        lambda state:
-            have_cup(state, world.player, "Extra Cup Access")
+        Has("Extra Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Super Cup"),
-        lambda state:
-            have_cup(state, world.player, "Extra Cup Access")
-            and state.can_reach_region("Sunbeam Paradise: Drifting", world.player)
+        Has("Extra Cup Access") & CanReachRegion("Sunbeam Paradise: Drifting")
     )
 
     #
     # Egg Cup challenge: beat all previous cups
     #
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Egg Cup"),
-        lambda state:
-            have_ordered_cups(state, world.player, 13)
+        HasOrderedCups(13)
     )
 
     #
@@ -1572,88 +1296,74 @@ def set_cup_challenge_location_rules(world: RingRacersWorld) -> None:
     # It is always possible to get the Chaos Emerald, so use logic for Chaos Emerald.
     # Might need to revisit this if we have a "no Sealed Stars" logic mode.
     #
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Goggles Cup"),
-        lambda state:
-            have_cup(state, world.player, "Ring Cup Access")
+        Has("Ring Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Timer Cup"),
-        lambda state:
-            have_cup(state, world.player, "Sneaker Cup Access")
+        Has("Sneaker Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Grow Cup"),
-        lambda state:
-            have_cup(state, world.player, "Spring Cup Access")
+        Has("Spring Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Chao Cup"),
-        lambda state:
-            have_cup(state, world.player, "Barrier Cup Access")
+        Has("Barrier Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Wing Cup"),
-        lambda state:
-            have_cup(state, world.player, "Invincible Cup Access")
+        Has("Invincible Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Mega Cup"),
-        lambda state:
-            have_cup(state, world.player, "Emerald Cup Access")
+        Has("Emerald Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Phantom Cup"),
-        lambda state:
-            have_cup(state, world.player, "Extra Cup Access")
+        Has("Extra Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Flash Cup"),
-        lambda state:
-            have_cup(state, world.player, "S.P.B. Cup Access")
+        Has("S.P.B. Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Swap Cup"),
-        lambda state:
-            have_cup(state, world.player, "Rocket Cup Access")
+        Has("Rocket Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Shrink Cup"),
-        lambda state:
-            have_cup(state, world.player, "Aqua Cup Access")
+        Has("Aqua Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Bomb Cup"),
-        lambda state:
-            have_cup(state, world.player, "Lightning Cup Access")
+        Has("Lightning Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Power Cup"),
-        lambda state:
-            have_cup(state, world.player, "Flame Cup Access")
+        Has("Flame Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Genesis Cup"),
-        lambda state:
-            have_cup(state, world.player, "Super Cup Access")
+        Has("Super Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Skate Cup"),
-        lambda state:
-            have_cup(state, world.player, "Egg Cup Access")
+        Has("Egg Cup Access")
     )
 
     #
@@ -1661,62 +1371,55 @@ def set_cup_challenge_location_rules(world: RingRacersWorld) -> None:
     #
     # Again, may need revisited, see Page 2
     #
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Recycle A Cup"),
-        lambda state:
-            have_cup(state, world.player, "Phantom Cup Access")
+        Has("Phantom Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Recycle B Cup"),
-        lambda state:
-            have_cup(state, world.player, "Skate Cup Access")
+        Has("Skate Cup Access")
     )
 
 
 def set_extras_challenge_location_rules(world: RingRacersWorld) -> None:
+    logging.debug('RingRacers:: Setting extras challenge rules...')
+
     #
     # "Challenge - Prison Break Mode" is always possible, currently
     #
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Special Mode"),
-        lambda state:
-            can_reach_chaos_emeralds(state, world.player)
+        HasChaosEmeralds()
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Gear 3 + GP Vicious Mode"),
-        lambda state:
-            have_cup(state, world.player, "Egg Cup Access")
-            or state.can_reach_region("The Egg Carrier: Playground", world.player)
+        Has("Egg Cup Access") | CanReachRegion("The Egg Carrier: Playground")
     )
 
     #
     # "Challenge - Time Attack Mode" is always possible, currently
     #
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - GP Master Mode"),
-        lambda state:
-            can_reach_all_emeralds(state, world.player)
+        HasAllEmeralds()
     )
 
     encore_location = world.get_location("Challenge - Encore Mode")
-    set_rule(
+    world.set_rule(
         encore_location,
-        lambda state:
-            have_all_cups(state, world.player)
+        HasAllCups()
     )
     # Requires over 50% of cups, exclude
     encore_location.progress_type = LocationProgressType.EXCLUDED
 
     spb_attack_location = world.get_location("Challenge - SPB Attack Mode")
-    set_rule(
+    world.set_rule(
         spb_attack_location,
-        lambda state:
-            state.has_all(("Encore Mode", "Time Attack Mode"), world.player)
-            and enough_medals(state, 500, world.player)
+        HasAll("Encore Mode", "Time Attack Mode") & HasMedals(500)
     )
     # Requires over 50% of medals, exclude
     spb_attack_location.progress_type = LocationProgressType.EXCLUDED
@@ -1735,10 +1438,9 @@ def set_extras_challenge_location_rules(world: RingRacersWorld) -> None:
 
     if locations.location_name_allowed(world, "Challenge - Sound Test"):
         sound_test_location = world.get_location("Challenge - Sound Test")
-        set_rule(
+        world.set_rule(
             sound_test_location,
-            lambda state:
-                have_group_percentage(state, "Alt. Music", world.player, 25)
+            HaveGroupPercentage("Alt. Music", 25)
         )
 
     #
@@ -1749,55 +1451,47 @@ def set_extras_challenge_location_rules(world: RingRacersWorld) -> None:
     # "Challenge - The Egg Carrier: Playground" is always possible, currently
     #
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Sunbeam Paradise: Brakes"),
-        lambda state:
-            have_cup(state, world.player, "Ring Cup Access")
+        Has("Ring Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Sunbeam Paradise: Drifting"),
-        lambda state:
-            have_cup(state, world.player, "Spring Cup Access")
+        Has("Spring Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Sunbeam Paradise: Items"),
-        lambda state:
-            have_cup(state, world.player, "Invincible Cup Access")
+        Has("Invincible Cup Access")
     )
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Sunbeam Paradise: Springs"),
-        lambda state:
-            have_cup(state, world.player, "Rocket Cup Access")
-            or have_cup(state, world.player, "Goggles Cup Access")
+        Has("Rocket Cup Access") | Has("Goggles Cup Access")
     )
 
     test_run_location = world.get_location("Challenge - Lost & Found: Test Run")
-    set_rule(
+    world.set_rule(
         test_run_location,
-        lambda state:
-            have_all_maps_but_test_run(state, world.player)
+        HasAllMaps("Test Run Access")
     )
     # Requires over 50% of cups+maps, exclude
     # (even if you can load an addon to get out of logic)
     test_run_location.progress_type = LocationProgressType.EXCLUDED
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Lost & Found: Hidden Palace"),
-        lambda state:
-            state.can_reach_region("Hidden Palace", world.player)
+        CanReachRegion("Hidden Palace")
     )
 
     #
     # "Challenge - Lost & Found: Test Track" is always possible, currently
     #
 
-    set_rule(
+    world.set_rule(
         world.get_location("Challenge - Lost & Found: Route 1980"),
-        lambda state:
-            state.can_reach_region("Route 1980", world.player)
+        CanReachRegion("Route 1980")
     )
 
     #
@@ -1806,6 +1500,8 @@ def set_extras_challenge_location_rules(world: RingRacersWorld) -> None:
 
 
 def set_alt_music_challenge_location_rules(world: RingRacersWorld) -> None:
+    logging.debug('RingRacers:: Setting alt music challenge rules...')
+
     if locations.location_group_allowed(world, "CD Milestones"):
         milestone_locations = list(world.location_name_groups["CD Milestones"])
 
@@ -1822,10 +1518,9 @@ def set_alt_music_challenge_location_rules(world: RingRacersWorld) -> None:
             location = world.get_location(location_name)
 
             required_bonus_rounds = min(cd_counter, total_bonus_rounds)
-            set_rule(
+            world.set_rule(
                 location,
-                lambda state, rounds=required_bonus_rounds:
-                    state.has("!Bonus Round Reachable", world.player, rounds)
+                Has("!Bonus Round Reachable", count=required_bonus_rounds)
             )
 
             if required_bonus_rounds > total_bonus_rounds:
@@ -1837,16 +1532,17 @@ def set_alt_music_challenge_location_rules(world: RingRacersWorld) -> None:
     # Don't forget this one weirdo
     if locations.location_name_allowed(world, "Challenge - Alt. Music: Popcorn Workshop"):
         popcorn_workshop_location = world.get_location("Challenge - Alt. Music: Popcorn Workshop")
-        set_rule(
+        world.set_rule(
             popcorn_workshop_location,
-            lambda state:
-                map_time_attack(state, "Popcorn Workshop", world.player)
+            MapTimeAttack("Popcorn Workshop")
         )
         # Requires platinum medal
         popcorn_workshop_location.progress_type = LocationProgressType.EXCLUDED
 
 
 def set_challenge_location_rules(world: RingRacersWorld) -> None:
+    logging.debug('RingRacers:: Setting challenge rules...')
+
     if locations.location_group_allowed(world, "Challenges"):
         set_driver_challenge_location_rules(world)
         set_follower_challenge_location_rules(world)
@@ -1857,11 +1553,14 @@ def set_challenge_location_rules(world: RingRacersWorld) -> None:
 
 
 def set_all_location_rules(world: RingRacersWorld) -> None:
+    logging.debug('RingRacers:: Setting location rules...')
     set_challenge_location_rules(world)
 
 
 def set_completion_condition(world: RingRacersWorld) -> None:
+    logging.debug('RingRacers:: Setting goal rules...')
+
     # TODO: Add more goal types!
-    world.multiworld.completion_condition[world.player] = lambda state: state.has(
-        "!Cup Trophy", world.player, world.options.goal_num_trophies.value
+    world.set_completion_rule(
+        Has("!Cup Trophy", count=world.options.goal_num_trophies.value)
     )
