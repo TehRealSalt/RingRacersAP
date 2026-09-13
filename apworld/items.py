@@ -91,7 +91,11 @@ def create_all_items(world: RingRacersWorld) -> None:
 
         case _:
             for driver_name in world.item_name_groups["Drivers"]:
-                starting_driver_pool.append(create_driver_item(driver_name))
+                # Prevent a scenario where a solo Heavy Magician start can cause a softlock
+                if (world.options.starting_driver_count.value == 1) and (driver_name in world.item_name_groups["Engine Class J"]):
+                    unlocked_driver_pool.append(create_driver_item(driver_name))
+                else:
+                    starting_driver_pool.append(create_driver_item(driver_name))
 
     for i in range(world.options.starting_driver_count.value):
         precollect_driver = starting_driver_pool.pop(world.random.randrange(len(starting_driver_pool)))
