@@ -45,7 +45,7 @@ std::string ap_game;
 std::string ap_passwd;
 std::uint64_t ap_uuid = 0;
 std::mt19937_64 rando;
-AP_NetworkVersion client_version = AP_DEFAULT_NETWORK_VERSION; 
+AP_NetworkVersion client_version = AP_DEFAULT_NETWORK_VERSION;
 
 //Deathlink Stuff
 bool deathlinkstat = false;
@@ -135,7 +135,7 @@ void AP_SetDataPath(const char* path) {
 
 void AP_Init(const char* ip, const char* game, const char* player_name, const char* passwd) {
     multiworld = true;
-    
+
     uint64_t milliseconds_since_epoch = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
     rando = std::mt19937_64(milliseconds_since_epoch);
 
@@ -637,7 +637,7 @@ void AP_SetNotify(std::map<std::string,AP_DataType> keylist, bool requestCurrent
                     setDefaultRequest.default_value = &emptyJson;
                     break;
             }
-            
+
             requests.push_back(setDefaultRequest);
         }
     }
@@ -789,7 +789,7 @@ bool parse_response(std::string msg, std::string &request) {
                 // Order is important, Motherboxes must be retrieved before personal box for auto-rejection reasons, do not combine
                 std::map<std::string,AP_DataType> giftMotherBoxKeys;
                 for (int team : teams_set)
-                    giftMotherBoxKeys.emplace("GiftBoxes;" + std::to_string(team), AP_DataType::Raw); 
+                    giftMotherBoxKeys.emplace("GiftBoxes;" + std::to_string(team), AP_DataType::Raw);
                 AP_SetNotify(giftMotherBoxKeys, true);
                 AP_SetNotify("GiftBox;" + std::to_string(ap_player_team) + ";" + std::to_string(ap_player_id), AP_DataType::Raw, true);
             }
@@ -912,7 +912,8 @@ bool parse_response(std::string msg, std::string &request) {
         } else if (cmd == "PrintJSON") {
             const std::string printType = root[i].get("type","").asString();
             if (printType == "ItemSend" || printType == "ItemCheat") {
-                if (getPlayer(0, root[i]["receiving"].asInt()).alias == getPlayer(0, ap_player_id).alias || getPlayer(0,root[i]["item"]["player"].asInt()).alias != getPlayer(0,ap_player_id).alias) continue;
+                if (getPlayer(0, root[i]["receiving"].asInt()).alias == getPlayer(0, ap_player_id).alias || getPlayer(0,root[i]["item"]["player"].asInt()).alias != getPlayer(0,ap_player_id).alias)
+                    continue;
                 AP_NetworkPlayer recv_player = getPlayer(0, root[i]["receiving"].asInt());
                 AP_ItemSendMessage* msg = new AP_ItemSendMessage;
                 msg->type = AP_MessageType::ItemSend;
@@ -921,14 +922,30 @@ bool parse_response(std::string msg, std::string &request) {
                 msg->text = msg->item + std::string(" was sent to ") + msg->recvPlayer;
                 messageQueue.push_back(msg);
             } else if (printType == "Hint") {
-                AP_NetworkPlayer send_player = getPlayer(0, root[i]["item"]["player"].asInt());
                 AP_NetworkPlayer recv_player = getPlayer(0, root[i]["receiving"].asInt());
                 AP_HintMessage* msg = new AP_HintMessage;
+
+                // [RRAP] Digest location info from hints
+                AP_NetworkItem item;
+                item.item = root[i]["item"]["item"].asInt64();
+                item.location = root[i]["item"]["location"].asInt64();
+                AP_NetworkPlayer send_player = getPlayer(0, root[i]["item"]["player"].asInt());
+                item.player = send_player.slot;
+                item.flags = root[i]["item"]["flags"].asInt();
+                item.itemName = getItemName(recv_player.game, item.item);
+                item.locationName = getLocationName(send_player.game, item.location);
+                item.playerName = send_player.alias;
+                if (locinfofunc)
+                {
+                    locinfofunc({item});
+                }
+
                 msg->type = AP_MessageType::Hint;
-                msg->item = getItemName(recv_player.game,root[i]["item"]["item"].asInt64());
+                msg->networkItem = item;
+                msg->item = item.itemName;
                 msg->sendPlayer = send_player.alias;
                 msg->recvPlayer = recv_player.alias;
-                msg->location = getLocationName(send_player.game, root[i]["item"]["location"].asInt64());
+                msg->location = item.locationName;
                 msg->checked = root[i]["found"].asBool();
                 msg->text = std::string("Item ") + msg->item + std::string(" from ") + msg->sendPlayer + std::string(" to ") + msg->recvPlayer + std::string(" at ") + msg->location + std::string((msg->checked ? " (Checked)" : " (Unchecked)"));
                 messageQueue.push_back(msg);
@@ -1021,7 +1038,7 @@ bool parse_response(std::string msg, std::string &request) {
                 for (unsigned int j = 0; j < root[i]["tags"].size(); j++) {
                     if (root[i]["tags"][j].asString() == "DeathLink") {
                         std::string source = root[i]["data"]["source"].asString();
-                        
+
                         // Suspicions confirmed ;-; But maybe we died, not them?
                         if (source == ap_player_name) break; // We already paid our penance
                         deathlinkstat = true;
@@ -1053,7 +1070,7 @@ bool parse_response(std::string msg, std::string &request) {
                 bounce.data = writer.write(root[i]["data"]);
                 bouncedfunc(bounce);
             }
-            
+
         }
     }
     return false;

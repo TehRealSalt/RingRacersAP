@@ -119,6 +119,7 @@ struct AP_HintMessage : AP_Message {
     std::string recvPlayer;
     std::string location;
     bool checked;
+    AP_NetworkItem networkItem; // [RRAP]
 };
 
 struct AP_CountdownMessage : AP_Message {
@@ -276,7 +277,7 @@ struct AP_Gift {
 
 /*
  * Gifting API Functions
- * 
+ *
  * These functions wrap around the DataStorage functions, but work in a blocking manner
  * They are only usable once authenticated. Be sure you are connected before using.
  * However, even if not all functions with possible data loss will report errors on connection loss.
