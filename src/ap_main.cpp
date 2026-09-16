@@ -1036,6 +1036,16 @@ boolean RRAP_Hintgen(void)
 	return g_hintgen;
 }
 
+boolean RRAP_IsHintsyBoard(void)
+{
+	return g_hintsy_board;
+}
+
+boolean RRAP_HintsyOnlyProg(void)
+{
+	return g_hintsy_only_prog;
+}
+
 INT64 RRAP_SendRandomHints(INT32 num_hints)
 {
 	if (num_hints <= 0)

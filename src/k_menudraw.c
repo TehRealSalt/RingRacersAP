@@ -7065,7 +7065,16 @@ static void M_DrawChallengeTile(INT16 i, INT16 j, INT32 x, INT32 y, UINT8 *flash
 	if (!unlockedyet)
 	{
 		UINT32 flags = 0;
-		boolean hint = (full_hint || !!(challengesmenu.extradata[id].flags & CHE_HINT));
+		boolean weak_hint = !!(challengesmenu.extradata[id].flags & CHE_HINT);
+		boolean hint = (full_hint || weak_hint);
+
+		boolean display_as_rainbow = full_hint;
+		if (RRAP_IsHintsyBoard())
+		{
+			// Only highlight "weirdo" off-by-themselves hints,
+			// the ones that were manually !hint'd
+			display_as_rainbow = (display_as_rainbow && !weak_hint);
+		}
 
 		pat = W_CachePatchName(
 			va("UN_OUTL%c",
@@ -7086,7 +7095,7 @@ static void M_DrawChallengeTile(INT16 i, INT16 j, INT32 x, INT32 y, UINT8 *flash
 			colormap = R_GetTranslationColormap(TC_BLINK, SKINCOLOR_BLACK, GTC_CACHE);
 			flags = V_SUBTRACT|V_90TRANS;
 		}
-		else if (full_hint)
+		else if (display_as_rainbow)
 		{
 			colormap = R_GetTranslationColormap(TC_RAINBOW, K_RainbowColor(challengesmenu.ticker / 5), GTC_CACHE);
 		}
@@ -9036,8 +9045,9 @@ challengedesc:
 	if (challengesmenu.unlockcondition != NULL
 		&& location != NULL
 		&& (
-			(RRAP_LocationChecked(location) || RRAP_LocationHinted(location))
-			|| ((challengesmenu.extradata != NULL) && (challengesmenu.extradata[i].flags & CHE_HINT))
+			RRAP_IsHintsyBoard()
+			|| (RRAP_LocationChecked(location) || RRAP_LocationHinted(location))
+			|| (challengesmenu.extradata != NULL && (challengesmenu.extradata[i].flags & CHE_HINT))
 		)
 	)
 	{

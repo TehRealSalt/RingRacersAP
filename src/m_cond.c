@@ -76,12 +76,10 @@ static void M_ChallengeGridExtraDataAdjacencyRules(challengegridextradata_t *ext
 	{
 		extradata->flags |= CHE_HINT;
 
-		/*
-		if (RRAP_HintsyBoard())
+		if (RRAP_IsHintsyBoard())
 		{
-			RRAP_SendLocationHint(ref);
+			RRAP_LocationSendHint(ref, RRAP_HintsyOnlyProg());
 		}
-		*/
 	}
 	// Adjacent locked small tile, prevent 10x key skip.
 	else if (RRAP_LocationIsBigTile(adjacent_ref) == false)

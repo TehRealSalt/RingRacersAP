@@ -263,6 +263,8 @@ boolean RRAP_SimplifyMapAccess(void);
 UINT16 RRAP_ChaoKeyCount(void);
 UINT16 RRAP_ChaoKeygenRate(void);
 boolean RRAP_Hintgen(void);
+boolean RRAP_IsHintsyBoard(void);
+boolean RRAP_HintsyOnlyProg(void);
 INT64 RRAP_SendRandomHints(INT32 num_hints);
 
 int RRAP_TestLocations(void);

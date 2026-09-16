@@ -210,13 +210,11 @@ class Hintgen(Toggle):
 
 class Hintsy(DefaultOnToggle):
     """
-    Adds stronger hints to the Locations Board.
+    Displays stronger hints to the Locations Board.
 
-    If disabled: dark blank tiles display nothing, blue ? tiles display their requirement. (Just like the vanila game.)
-    If enabled: dark blank tiles display their requirement, blue ? tiles give a hint.
+    If disabled, acts like the vanilla game: blue ? tiles only display their requirement.
+    If enabled: ALL tiles display their requirement, blue ? tiles further display what you would get for completing it.
     """
-
-    visibility = Visibility.spoiler # WIP
 
     internal_name = "hintsy"
     display_name = "Hintsy Board"
@@ -224,10 +222,12 @@ class Hintsy(DefaultOnToggle):
 
 class HintsyOnlyProg(DefaultOnToggle):
     """
-    Only send hints from the Locations Board if it is a progression item.
+    Only send Hintsy Board hints to the entire Archipelago room when it shows a progression item.
+
+    WARNING: The default setting can already make tons of hints at once. Disable this at your own peril!!
     """
 
-    visibility = Visibility.spoiler # WIP
+    visibility = Visibility.spoiler # Try to discourage people from changing this.
 
     internal_name = "hintsy_only_prog"
     display_name = "Only Hint Progression"
