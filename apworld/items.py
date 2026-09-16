@@ -145,6 +145,8 @@ def create_all_items(world: RingRacersWorld) -> None:
         # TODO: Only mark followers as progression if the specific locations are enabled
         if locations.location_group_allowed(world, "Challenges") and follower_name in CHALLENGE_FOLLOWERS:
             follower_item.classification = ItemClassification.progression_deprioritized_skip_balancing
+
+        if ItemClassification.progression in follower_item.classification:
             item_pool.append(follower_item)
         else:
             filler_pool.append(follower_item)
