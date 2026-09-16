@@ -267,6 +267,7 @@ boolean RRAP_IsHintsyBoard(void);
 boolean RRAP_HintsyOnlyProg(void);
 INT64 RRAP_SendRandomHints(INT32 num_hints);
 
+boolean RRAP_TestGoal(void);
 int RRAP_TestLocations(void);
 boolean RRAP_TryGoalSend(void);
 INT64 RRAP_GetNextCheckedLocation(boolean canskipchaokeys);

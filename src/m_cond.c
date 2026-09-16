@@ -3137,6 +3137,12 @@ boolean M_UpdateUnlockablesAndExtraEmblems(boolean loud, boolean doall)
 		}
 	}
 
+	if (RRAP_TestGoal())
+	{
+		// [RRAP] try to enforce goal send
+		response++;
+	}
+
 	if (loud && response == 0)
 	{
 		return false;
