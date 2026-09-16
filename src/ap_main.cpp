@@ -1897,6 +1897,8 @@ void RRAP_SaveCheckStatus(srb2::HashMap<srb2::String, uint8_t> &all_status)
 
 void RRAP_LoadCheckStatus(const srb2::HashMap<srb2::String, uint8_t> &all_status)
 {
+	std::set<INT64> scout_ids;
+
 	for (auto& [id_str, status] : all_status)
 	{
 		INT64 id = std::stol(id_str);
@@ -1913,7 +1915,16 @@ void RRAP_LoadCheckStatus(const srb2::HashMap<srb2::String, uint8_t> &all_status
 		rrap_location_t &location = g_ap_location_info[id];
 		if (status & 1) location.immediate_check();
 		if (status & 2) location.queue_check();
-		if (status & 4) location.send_hint();
+		if (status & 4) scout_ids.emplace(id); //location.send_hint();
+	}
+
+	if (!scout_ids.empty())
+	{
+		// Use AP_SCOUT_HINT_NONE because we should have
+		// already hinted all of this before, and we don't
+		// store if we wanted a full Archipelago room hint
+		// or if we did not.
+		AP_SendLocationScouts(scout_ids, AP_SCOUT_HINT_NONE);
 	}
 }
 
