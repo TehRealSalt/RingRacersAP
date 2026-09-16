@@ -438,7 +438,9 @@ boolean M_CanKeyHiliTile(void)
 	UINT16 i = (challengesmenu.hilix * CHALLENGEGRIDHEIGHT) + challengesmenu.hiliy;
 
 	// Not a hinted tile.
-	if (!(challengesmenu.extradata[i].flags & CHE_HINT))
+	boolean weak_hint = (challengesmenu.extradata[i].flags & CHE_HINT);
+	boolean full_hint = RRAP_LocationHinted(location); // [RRAP] Manual hints count too
+	if (!(full_hint || weak_hint))
 		return false;
 
 	// Marked as major?
