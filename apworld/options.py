@@ -208,29 +208,16 @@ class Hintgen(Toggle):
     display_name = "HINTGEN"
 
 
-class Hintsy(DefaultOnToggle):
+class Scouting(DefaultOnToggle):
     """
-    Displays stronger hints to the Locations Board.
+    Enables "scouting" on the Locations board.
 
     If disabled, acts like the vanilla game: blue ? tiles only display their requirement.
     If enabled: ALL tiles display their requirement, blue ? tiles further display what you would get for completing it.
     """
 
-    internal_name = "hintsy"
-    display_name = "Hintsy Board"
-
-
-class HintsyOnlyProg(DefaultOnToggle):
-    """
-    Only send Hintsy Board hints to the entire Archipelago room when it shows a progression item.
-
-    WARNING: The default setting can already make tons of hints at once. Disable this at your own peril!!
-    """
-
-    visibility = Visibility.spoiler # Try to discourage people from changing this.
-
-    internal_name = "hintsy_only_prog"
-    display_name = "Only Hint Progression"
+    internal_name = "scouting"
+    display_name = "Scouting"
 
 
 @dataclass
@@ -256,8 +243,7 @@ class RingRacersOptions(PerGameCommonOptions):
     character_wins_count: CharWinsCount
     simple_map_access: SimpleMapAccess
 
-    hintsy: Hintsy
-    hintsy_only_prog: HintsyOnlyProg
+    scouting: Scouting
 
     progressive_cups: ProgressiveCups
 
@@ -284,7 +270,7 @@ option_groups = [
         [CharWinsCount, SimpleMapAccess],
     ),
     OptionGroup(
-        "Hintsy",
-        [Hintsy, HintsyOnlyProg],
+        "Scouting",
+        [Scouting],
     ),
 ]

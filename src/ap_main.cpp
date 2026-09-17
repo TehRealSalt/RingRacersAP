@@ -70,8 +70,7 @@ static boolean g_simple_map_access = false;
 static UINT16 g_keygen_rate = GDCONVERT_ROUNDSTOKEY;
 static boolean g_hintgen = false;
 
-static boolean g_hintsy_board = false;
-static boolean g_hintsy_only_prog = false;
+static boolean g_scouting = false;
 
 static UINT8 g_goal_num_trophies = UINT8_MAX;
 static UINT8 g_goal_trophy_level = 0;
@@ -85,6 +84,9 @@ static srb2::Vector<srb2::String> g_group_blacklist;
 static srb2::Vector<srb2::String> g_group_whitelist;
 static srb2::Vector<srb2::String> g_name_blacklist;
 static srb2::Vector<srb2::String> g_name_whitelist;
+
+static srb2::HashMap<INT64, UINT8> g_scout_queue;
+static std::set<INT64> g_check_queue;
 
 rrap_location_t::rrap_location_t(srb2::JsonValue json)
 {
@@ -154,15 +156,47 @@ void rrap_location_t::update_available()
 	_available = true;
 }
 
+void rrap_location_t::update_scout_queue(int new_status)
+{
+	SRB2_ASSERT(_id > 0);
+	SRB2_ASSERT(new_status >= AP_SCOUT_HINT_NONE && new_status <= AP_SCOUT_HINT_NEW_ONLY);
+
+	if (g_scout_queue.find(_id) != g_scout_queue.end())
+	{
+		// exists, only change it if we are promoting the "noise level"
+		int existing_status = g_scout_queue[_id];
+		bool promote = false;
+
+		if (existing_status == AP_SCOUT_HINT_NEW_ONLY)
+		{
+			// might make a hint -> promotes to -> forcefully make a hint
+			promote = (new_status == AP_SCOUT_HINT_FORCED);
+		}
+		else if (existing_status == AP_SCOUT_HINT_NONE)
+		{
+			// no hint -> promotes to -> any hint
+			promote = (new_status > AP_SCOUT_HINT_NONE);
+		}
+
+		if (promote)
+		{
+			g_scout_queue[_id] = new_status;
+		}
+
+		return;
+	}
+
+	g_scout_queue.try_emplace(_id, new_status);
+}
+
 void rrap_location_t::immediate_check()
 {
 	SRB2_ASSERT(_id > 0);
 
 	_checked = true;
-	AP_SendItem(_id);
+	update_scout_queue(AP_SCOUT_HINT_NONE);
 
-	std::set<INT64> scout_ids = {_id};
-	AP_SendLocationScouts(scout_ids, AP_SCOUT_HINT_NONE);
+	g_check_queue.emplace(_id);
 }
 
 void rrap_location_t::queue_check()
@@ -170,34 +204,58 @@ void rrap_location_t::queue_check()
 	SRB2_ASSERT(_id > 0);
 
 	_check_pending = true;
-
-	std::set<INT64> scout_ids = {_id};
-	AP_SendLocationScouts(scout_ids, AP_SCOUT_HINT_NONE);
+	update_scout_queue(AP_SCOUT_HINT_NONE);
 }
 
-void rrap_location_t::send_hint(bool only_prog)
+void rrap_location_t::send_hint(int scout_hint, bool only_prog)
 {
 	SRB2_ASSERT(_id > 0);
 
 	// process the flag
-	_hint_check_prog = false;
+	_hint_check_prog = AP_SCOUT_HINT_NONE;
 
-	if (_checked)
+	if (_checked || _check_pending)
 	{
 		// a hint should not be needed any more
 		return;
 	}
 
-	_hinted = true;
-
-	if (only_prog)
+	int hint_level = RRAP_HINTED_QUIET;
+	if (scout_hint > AP_SCOUT_HINT_NONE)
 	{
-		// set flag to call this function again once we recieve the scout
-		_hint_check_prog = true;
+		hint_level = RRAP_HINTED_LOUD;
 	}
 
 	std::set<INT64> scout_ids = {_id};
-	AP_SendLocationScouts(scout_ids, _hint_check_prog ? AP_SCOUT_HINT_NONE : AP_SCOUT_HINT_NEW_ONLY);
+	if (only_prog && hint_level >= RRAP_HINTED_LOUD)
+	{
+		// set flag to call this function again once we recieve the scout
+		_hint_check_prog = scout_hint;
+		update_scout_queue(AP_SCOUT_HINT_NONE);
+	}
+	else
+	{
+		if (hint_level <= _hinted)
+		{
+			// Don't hint more than once
+			return;
+		}
+
+		_hinted = hint_level;
+		update_scout_queue(scout_hint);
+	}
+}
+
+void rrap_location_t::send_scout()
+{
+	SRB2_ASSERT(_id > 0);
+
+	if (_scouted)
+	{
+		return;
+	}
+
+	update_scout_queue(AP_SCOUT_HINT_NONE);
 }
 
 void rrap_location_t::update_displayed_item(srb2::String label, INT64 item_id, srb2::String player, UINT8 item_class)
@@ -208,6 +266,8 @@ void rrap_location_t::update_displayed_item(srb2::String label, INT64 item_id, s
 		_id, label.c_str(), item_id
 	);
 	*/
+
+	_scouted = true;
 
 	bool is_ours = false;
 	if (g_ap_item_info.find(item_id) != g_ap_item_info.end())
@@ -242,11 +302,10 @@ void rrap_location_t::update_displayed_item(srb2::String label, INT64 item_id, s
 	}
 
 	_display_item_class = item_class;
-	//_hinted = true;
 
-	if (_hint_check_prog && (item_class & AP_CLASSIFICATION_PROGRESSION))
+	if (_hint_check_prog != AP_SCOUT_HINT_NONE && (item_class & AP_CLASSIFICATION_PROGRESSION))
 	{
-		send_hint(false);
+		send_hint(_hint_check_prog, false);
 	}
 }
 
@@ -800,7 +859,7 @@ boolean RRAP_LocationCheckPending(rrap_location_t *location)
 	return location->check_pending();
 }
 
-boolean RRAP_LocationHinted(rrap_location_t *location)
+int RRAP_LocationHinted(rrap_location_t *location)
 {
 	if (!location)
 	{
@@ -808,6 +867,26 @@ boolean RRAP_LocationHinted(rrap_location_t *location)
 	}
 
 	return location->hinted();
+}
+
+boolean RRAP_LocationScouted(rrap_location_t *location)
+{
+	if (!location)
+	{
+		return false;
+	}
+
+	return location->scouted();
+}
+
+boolean RRAP_LocationFullHint(rrap_location_t *location)
+{
+	if (!location)
+	{
+		return false;
+	}
+
+	return location->have_full_hint();
 }
 
 char *RRAP_LocationDisplayItemLabel(rrap_location_t *location)
@@ -901,14 +980,14 @@ void RRAP_LocationUnqueueCheck(rrap_location_t *location)
 	location->unqueue_check();
 }
 
-void RRAP_LocationSendHint(rrap_location_t *location, boolean only_prog)
+void RRAP_LocationSendHint(rrap_location_t *location, int hint_level, boolean only_prog)
 {
 	if (!location)
 	{
 		return;
 	}
 
-	location->send_hint(only_prog);
+	location->send_hint(hint_level, only_prog);
 }
 
 UINT32 RRAP_ItemReceived(rrap_item_t *item)
@@ -1036,14 +1115,9 @@ boolean RRAP_Hintgen(void)
 	return g_hintgen;
 }
 
-boolean RRAP_IsHintsyBoard(void)
+boolean RRAP_Scouting(void)
 {
-	return g_hintsy_board;
-}
-
-boolean RRAP_HintsyOnlyProg(void)
-{
-	return g_hintsy_only_prog;
+	return g_scouting;
 }
 
 INT64 RRAP_SendRandomHints(INT32 num_hints)
@@ -1061,7 +1135,10 @@ INT64 RRAP_SendRandomHints(INT32 num_hints)
 			continue;
 		}
 
-		if (!location.hinted() && !location.checked() && !location.check_pending())
+		if (!location.hinted()
+			&& !location.checked()
+			&& !location.check_pending()
+			&& !location.scouted())
 		{
 			possible_hints.emplace_back(index);
 		}
@@ -1086,7 +1163,7 @@ INT64 RRAP_SendRandomHints(INT32 num_hints)
 		possible_hints.erase(possible_hints.begin() + index);
 
 		rrap_location_t &location = g_ap_location_info[loc_id];
-		location.send_hint();
+		location.send_hint(AP_SCOUT_HINT_NEW_ONLY);
 	}
 
 	return loc_id;
@@ -1838,7 +1915,7 @@ void RRAP_PrisonEggCDMissed(void)
 			continue;
 		}
 
-		location.send_hint();
+		location.send_hint(AP_SCOUT_HINT_NEW_ONLY);
 	}
 }
 
@@ -1875,6 +1952,40 @@ void RRAP_TickMessages(void)
 	}
 }
 
+void RRAP_TickQueues(void)
+{
+	if (!g_scout_queue.empty())
+	{
+		srb2::HashMap<int, std::set<INT64>> scout_ids;
+
+		for (int stat = AP_SCOUT_HINT_NONE; stat <= AP_SCOUT_HINT_NEW_ONLY; stat++)
+		{
+			scout_ids.try_emplace(stat);
+		}
+
+		for (auto& [id, stat] : g_scout_queue)
+		{
+			scout_ids[stat].emplace(id);
+		}
+
+		for (auto& [stat, id_set] : scout_ids)
+		{
+			if (!id_set.empty())
+			{
+				AP_SendLocationScouts(id_set, stat);
+			}
+		}
+
+		g_scout_queue.clear();
+	}
+
+	if (!g_check_queue.empty())
+	{
+		AP_SendItem(g_check_queue);
+		g_check_queue.clear();
+	}
+}
+
 void RRAP_Say(const char *msg)
 {
 	AP_Say(msg);
@@ -1885,20 +1996,12 @@ void RRAP_SaveCheckStatus(srb2::HashMap<srb2::String, uint8_t> &all_status)
 	for (auto& [id, location] : g_ap_location_info)
 	{
 		srb2::String id_str = srb2::format("{}", id);
-
-		uint8_t status = 0;
-		if (location.checked()) status |= 1;
-		if (location.check_pending()) status |= 2;
-		if (location.hinted()) status |= 4;
-
-		all_status.try_emplace(id_str, status);
+		all_status.try_emplace(id_str, location.get_status());
 	}
 }
 
 void RRAP_LoadCheckStatus(const srb2::HashMap<srb2::String, uint8_t> &all_status)
 {
-	std::set<INT64> scout_ids;
-
 	for (auto& [id_str, status] : all_status)
 	{
 		INT64 id = std::stol(id_str);
@@ -1913,18 +2016,7 @@ void RRAP_LoadCheckStatus(const srb2::HashMap<srb2::String, uint8_t> &all_status
 		}
 
 		rrap_location_t &location = g_ap_location_info[id];
-		if (status & 1) location.immediate_check();
-		if (status & 2) location.queue_check();
-		if (status & 4) scout_ids.emplace(id); //location.send_hint();
-	}
-
-	if (!scout_ids.empty())
-	{
-		// Use AP_SCOUT_HINT_NONE because we should have
-		// already hinted all of this before, and we don't
-		// store if we wanted a full Archipelago room hint
-		// or if we did not.
-		AP_SendLocationScouts(scout_ids, AP_SCOUT_HINT_NONE);
+		location.from_status(status);
 	}
 }
 
@@ -2126,14 +2218,9 @@ static void RRAP_SlotData_Hintgen(int toggle)
 	g_hintgen = (bool)toggle;
 }
 
-static void RRAP_SlotData_Hintsy(int toggle)
+static void RRAP_SlotData_Scouting(int toggle)
 {
-	g_hintsy_board = (bool)toggle;
-}
-
-static void RRAP_SlotData_HintsyOnlyProg(int toggle)
-{
-	g_hintsy_only_prog = (bool)toggle;
+	g_scouting = (bool)toggle;
 }
 
 static void RRAP_SlotData_GoalNumTrophies(int trophy_count)
@@ -2335,8 +2422,7 @@ static void RRAP_Connect(void)
 	AP_RegisterSlotDataIntCallback("simple_map_access", RRAP_SlotData_SimpleMapAccess);
 	AP_RegisterSlotDataIntCallback("keygen_rate", RRAP_SlotData_KeygenRate);
 	AP_RegisterSlotDataIntCallback("hintgen", RRAP_SlotData_Hintgen);
-	AP_RegisterSlotDataIntCallback("hintsy", RRAP_SlotData_Hintsy);
-	AP_RegisterSlotDataIntCallback("hintsy_only_prog", RRAP_SlotData_HintsyOnlyProg);
+	AP_RegisterSlotDataIntCallback("scouting", RRAP_SlotData_Scouting);
 	AP_RegisterSlotDataIntCallback("goal_num_trophies", RRAP_SlotData_GoalNumTrophies);
 	AP_RegisterSlotDataIntCallback("goal_trophy_level", RRAP_SlotData_GoalTrophyLevel);
 

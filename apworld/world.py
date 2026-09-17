@@ -112,6 +112,5 @@ class RingRacersWorld(World):
             "goal_trophy_level": self.options.goal_trophy_level.value,
             "keygen_rate": self.options.keygen_rate.value,
             "hintgen": self.options.hintgen.value,
-            "hintsy": self.options.hintsy.value,
-            "hintsy_only_prog": self.options.hintsy_only_prog.value,
+            "scouting": self.options.scouting.value,
         }

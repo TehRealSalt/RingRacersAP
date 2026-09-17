@@ -37,32 +37,43 @@
 #define AP_SCOUT_HINT_FORCED (1)
 #define AP_SCOUT_HINT_NEW_ONLY (2)
 
+#define RRAP_LOC_STATUS_CHECKED			(0b00001)
+#define RRAP_LOC_STATUS_CHECK_PENDING		(0b00010)
+#define RRAP_LOC_STATUS_SCOUTED			(0b00100)
+#define RRAP_LOC_STATUS_HINTED_QUIET		(0b01000)
+#define RRAP_LOC_STATUS_HINTED_LOUD		(0b10000)
+
+#define RRAP_HINTED_NONE (0)
+#define RRAP_HINTED_QUIET (1)
+#define RRAP_HINTED_LOUD (2)
+
 #ifdef __cplusplus
 
 class rrap_location_t
 {
 private:
-	INT64 _id;
+	INT64 _id = 0;
 	srb2::String _name;
 	srb2::Vector<srb2::String> _tags;
-	boolean _available;
-	boolean _checked;
-	boolean _check_pending;
+	boolean _available = false;
+	boolean _checked = false;
+	boolean _check_pending = false;
 
-	boolean _hinted;
-	boolean _hint_check_prog;
+	int _hint_check_prog = AP_SCOUT_HINT_NONE;
+	boolean _scouted = false;
+	int _hinted = RRAP_HINTED_NONE;
 
-	UINT16 _condition_set_id;
-	UINT8 _prison_cd_count;
-	INT32 _spray_can_map_id;
-	boolean _big_tile;
+	UINT16 _condition_set_id = 0;
+	UINT8 _prison_cd_count = 0;
+	INT32 _spray_can_map_id = 0;
+	boolean _big_tile = false;
 
 	srb2::String _label;
 	srb2::String _display_item_label;
 	srb2::String _display_item_player;
-	UINT8 _display_item_class;
-	boolean _display_item_offworld;
-	INT64 _display_item_id;
+	UINT8 _display_item_class = AP_CLASSIFICATION_FILLER;
+	boolean _display_item_offworld = false;
+	INT64 _display_item_id = 0;
 
 public:
 	rrap_location_t() = default;
@@ -73,7 +84,9 @@ public:
 	boolean available() const { return _available; }
 	boolean checked() const { return _checked; }
 	boolean check_pending() const { return _check_pending; }
-	boolean hinted() const { return _hinted; }
+	boolean scouted() const { return _scouted; }
+	int hinted() const { return _hinted; }
+	boolean have_full_hint() const { return (_hinted && _scouted); }
 
 	UINT16 condition_set_id() const { return _condition_set_id; }
 	UINT8 prison_cd_count() const { return _prison_cd_count; }
@@ -88,12 +101,67 @@ public:
 	INT64 display_item_id() const { return _display_item_id; }
 
 	void update_available();
+	void update_scout_queue(int status);
 
 	void immediate_check();
 	void queue_check();
 
-	void send_hint(bool only_prog = false);
+	void send_hint(int hint_level, bool only_prog = false);
 
+	uint8_t get_status()
+	{
+		int ret = 0;
+
+		if (_checked) ret |= RRAP_LOC_STATUS_CHECKED;
+		if (_check_pending) ret |= RRAP_LOC_STATUS_CHECK_PENDING;
+		if (_scouted) ret |= RRAP_LOC_STATUS_SCOUTED;
+
+		switch (_hinted)
+		{
+			case RRAP_HINTED_LOUD:
+				ret |= RRAP_LOC_STATUS_HINTED_LOUD;
+				break;
+
+			case RRAP_HINTED_QUIET:
+				ret |= RRAP_LOC_STATUS_HINTED_QUIET;
+				break;
+
+			default:
+				break;
+		}
+
+		return ret;
+	}
+
+	void from_status(uint8_t stat)
+	{
+		_checked = false;
+		_check_pending = false;
+		_scouted = false;
+		_hinted = RRAP_HINTED_NONE;
+
+		if (stat & RRAP_LOC_STATUS_CHECKED)
+		{
+			immediate_check();
+		}
+
+		if (stat & RRAP_LOC_STATUS_CHECK_PENDING)
+		{
+			queue_check();
+		}
+
+		if (stat & RRAP_LOC_STATUS_SCOUTED)
+		{
+			send_scout();
+		}
+
+		if (stat & (RRAP_LOC_STATUS_HINTED_LOUD | RRAP_LOC_STATUS_HINTED_QUIET))
+		{
+			send_hint((stat & RRAP_LOC_STATUS_HINTED_LOUD) ? AP_SCOUT_HINT_NEW_ONLY : AP_SCOUT_HINT_NONE);
+		}
+	}
+
+	void send_scout();
 	void update_displayed_item(srb2::String label, INT64 item_id, srb2::String player, UINT8 item_class);
 
 	void unqueue_check()
@@ -230,7 +298,9 @@ INT32 RRAP_LocationSprayCanMapID(rrap_location_t *location);
 boolean RRAP_LocationIsBigTile(rrap_location_t *location);
 boolean RRAP_LocationChecked(rrap_location_t *location);
 boolean RRAP_LocationCheckPending(rrap_location_t *location);
-boolean RRAP_LocationHinted(rrap_location_t *location);
+int RRAP_LocationHinted(rrap_location_t *location);
+boolean RRAP_LocationScouted(rrap_location_t *location);
+boolean RRAP_LocationFullHint(rrap_location_t *location);
 
 char *RRAP_LocationDisplayItemLabel(rrap_location_t *location);
 char *RRAP_LocationDisplayItemPlayer(rrap_location_t *location);
@@ -241,7 +311,7 @@ rrap_item_t *RRAP_LocationDisplayItem(rrap_location_t *location);
 void RRAP_LocationImmediateCheck(rrap_location_t *location);
 void RRAP_LocationQueueCheck(rrap_location_t *location);
 void RRAP_LocationUnqueueCheck(rrap_location_t *location);
-void RRAP_LocationSendHint(rrap_location_t *location, boolean only_prog);
+void RRAP_LocationSendHint(rrap_location_t *location, int hint_level, boolean only_prog);
 
 char *RRAP_ItemLabel(rrap_item_t *item);
 UINT32 RRAP_ItemReceived(rrap_item_t *item);
@@ -263,8 +333,7 @@ boolean RRAP_SimplifyMapAccess(void);
 UINT16 RRAP_ChaoKeyCount(void);
 UINT16 RRAP_ChaoKeygenRate(void);
 boolean RRAP_Hintgen(void);
-boolean RRAP_IsHintsyBoard(void);
-boolean RRAP_HintsyOnlyProg(void);
+boolean RRAP_Scouting(void);
 INT64 RRAP_SendRandomHints(INT32 num_hints);
 
 boolean RRAP_TestGoal(void);
@@ -280,6 +349,8 @@ void RRAP_PrisonEggCDMissed(void);
 void RRAP_PrisonEggCDGotten(void);
 
 void RRAP_TickMessages(void);
+void RRAP_TickQueues(void);
+
 void RRAP_Say(const char *msg);
 void RRAP_ConnectFromMenu(int32_t choice);
 

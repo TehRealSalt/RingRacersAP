@@ -439,7 +439,7 @@ boolean M_CanKeyHiliTile(void)
 
 	// Not a hinted tile.
 	boolean weak_hint = (challengesmenu.extradata[i].flags & CHE_HINT);
-	boolean full_hint = RRAP_LocationHinted(location); // [RRAP] Manual hints count too
+	boolean full_hint = RRAP_LocationFullHint(location); // [RRAP] Manual hints count too
 	if (!(full_hint || weak_hint))
 		return false;
 

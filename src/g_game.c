@@ -2201,6 +2201,8 @@ void G_Ticker(boolean run)
 				g_fast_forward_clock_stop = INFTICS;
 			}
 		}
+
+		RRAP_TickQueues();
 	}
 }
 

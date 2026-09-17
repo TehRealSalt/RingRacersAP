@@ -62,7 +62,7 @@ menuitem_t EXTRAS_Main[] =
 	{IT_STRING | IT_CALL, NULL, NULL,
 		NULL, {.routine = M_Addons}, 0, 0},
 
-	{IT_STRING | IT_CALL, "Challenges", "View the requirements for some of the secret content you can unlock!",
+	{IT_STRING | IT_CALL, "Tracker", "View the checks that you can get in this randomizer!",
 		NULL, {.routine = M_Challenges}, 0, 0},
 
 	{IT_STRING | IT_CALL, "Online Manual", "Learn everything there is to know about handling, items, and strategy.",
@@ -134,7 +134,7 @@ void M_InitExtras(INT32 choice)
 	{
 		UINT16 map = G_GetFirstMapOfGametype(GT_TUTORIAL);
 
-		EXTRAS_Main[extras_tutorial].status = (IT_STRING | 
+		EXTRAS_Main[extras_tutorial].status = (IT_STRING |
 			((map == NEXTMAP_INVALID) ? IT_TRANSTEXT : IT_CALL));
 	}
 

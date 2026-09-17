@@ -7035,8 +7035,8 @@ static void M_DrawChallengeTile(INT16 i, INT16 j, INT32 x, INT32 y, UINT8 *flash
 
 	location = RRAP_GetLocation(num);
 	boolean checked = RRAP_LocationChecked(location);
-	boolean full_hint = RRAP_LocationHinted(location);
 	boolean check_pending = RRAP_LocationCheckPending(location);
+	boolean full_hint = RRAP_LocationFullHint(location);
 	boolean is_big_tile = RRAP_LocationIsBigTile(location);
 
 	// Empty spots in the grid are always unconnected.
@@ -7069,7 +7069,7 @@ static void M_DrawChallengeTile(INT16 i, INT16 j, INT32 x, INT32 y, UINT8 *flash
 		boolean hint = (full_hint || weak_hint);
 
 		boolean display_as_rainbow = full_hint;
-		if (RRAP_IsHintsyBoard())
+		if (RRAP_Scouting())
 		{
 			// Only highlight "weirdo" off-by-themselves hints,
 			// the ones that were manually !hint'd
@@ -7532,6 +7532,20 @@ drawborder:
 			va("%u", num+1));
 	}
 #endif
+
+#if 0
+	if (RRAP_LocationChecked(location))
+		V_DrawThinString(x, y, V_GRAYMAP, "C");
+
+	if (RRAP_LocationCheckPending(location))
+		V_DrawThinString(x + 4, y, V_GRAYMAP, "P");
+
+	if (RRAP_LocationScouted(location))
+		V_DrawThinString(x + 8, y, V_GRAYMAP, "S");
+
+	if (RRAP_LocationHinted(location))
+		V_DrawThinString(x + 12, y, V_GRAYMAP, "H");
+#endif
 }
 
 #define challengetransparentstrength 8
@@ -7627,8 +7641,8 @@ static const char* M_DrawChallengePreview(INT32 x, INT32 y)
 
 	// Funny question mark?
 	boolean checked = RRAP_LocationChecked(location);
-	boolean hinted = RRAP_LocationHinted(location);
-	if (!checked && !hinted)
+	boolean full_hint = RRAP_LocationFullHint(location);
+	if (!checked && !full_hint)
 	{
 		spritedef_t *sprdef = &sprites[SPR_UQMK];
 		spriteframe_t *sprframe;
@@ -8867,7 +8881,7 @@ challengedesc:
 		if (ref != NULL)
 		{
 			boolean checked = RRAP_LocationChecked(ref);
-			boolean hinted = RRAP_LocationHinted(ref);
+			boolean hinted = RRAP_LocationFullHint(ref);
 			INT32 hint_flag = 0;
 			char *z_str = NULL;
 
@@ -9045,8 +9059,8 @@ challengedesc:
 	if (challengesmenu.unlockcondition != NULL
 		&& location != NULL
 		&& (
-			RRAP_IsHintsyBoard()
-			|| (RRAP_LocationChecked(location) || RRAP_LocationHinted(location))
+			RRAP_Scouting()
+			|| (RRAP_LocationChecked(location) || RRAP_LocationFullHint(location))
 			|| (challengesmenu.extradata != NULL && (challengesmenu.extradata[i].flags & CHE_HINT))
 		)
 	)
