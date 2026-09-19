@@ -14,6 +14,12 @@ jobs:
       fail-fast: false
     uses: ./.forgejo/workflows/apworld.yml
 
+  build-flatpak:
+    name: Client (Flatpak)
+    strategy:
+      fail-fast: false
+    uses: ./.forgejo/workflows/flatpak.yml
+
   build-game:
     name: Client (executables)
 
@@ -35,12 +41,6 @@ jobs:
       cmake_preset: ${{ matrix.config.cmake_preset }}
       upload: ${{ matrix.config.upload }}
       with_tag: ${{ github.ref_type == 'tag' }}
-
-  build-flatpak:
-    name: Client (Flatpak)
-    strategy:
-      fail-fast: false
-    uses: ./.forgejo/workflows/flatpak.yml
 
   release:
     name: Release
