@@ -1,28 +1,22 @@
 # Ring Racers AP
 
-This is a randomizer for [Dr. Robotnik's Ring Racers](https://www.kartkrew.org), built using [Archipelago](https://archipelago.gg/) as the framework.
-
-## Features
-
-- Randomize all Challenge tiles & Spray Cans to give different rewards!
-- Singleplayer, multiworld with multiple Ring Racers games, multiworld with *other* games ... y'know, Archipelago stuff!
-- Full compatibility with vanilla v2.4, feel free to join netgames!
-
-# Guide
-
-See here for a guide on how to install and use: [Dr. Robotnik's Ring Racers Randomizer Setup Guide](https://github.com/TehRealSalt/RingRacersAP/blob/master/apworld/docs/setup_en.md)
-
-# Dr. Robotnik's Ring Racers
-
 <p align="center">
   <a href="https://www.kartkrew.org">
     <img src="docs/logo.png" width="404" style="image-rendering:pixelated" alt="Dr. Robotnik's Ring Racers logo">
   </a>
 </p>
 
-Dr. Robotnik's Ring Racers is a kart racing video game originally based on the 3D Sonic the Hedgehog fangame [Sonic Robo Blast 2](https://srb2.org/), itself based on a modified version of [Doom Legacy](http://doomlegacy.sourceforge.net/).
+Dr. Robotnik's Ring Racers is a kart racing video game originally based on the 3D Sonic the Hedgehog fangame [Sonic Robo Blast 2](https://srb2.org/), itself based on a modified version of [Doom Legacy](http://doomlegacy.sourceforge.net/). This is a randomizer for that game, built using [Archipelago](https://archipelago.gg/) as the framework.
+
+- Randomize all Challenge tiles & Spray Cans to give different rewards!
+- Singleplayer, multiworld with multiple Ring Racers games, multiworld with *other* games ... y'know, Archipelago stuff!
+- Full compatibility with vanilla v2.4, feel free to join netgames!
 
 Ring Racers' source code is available to users under the GNU General Public License version 2.0 or higher.
+
+# Guide
+
+See here for a guide on how to install and use: [Dr. Robotnik's Ring Racers Randomizer Setup Guide](https://codeberg.org/TehRealSalt/RingRacersAP/src/branch/master/apworld/docs/setup_en.md)
 
 ## Links
 
@@ -32,7 +26,7 @@ Ring Racers' source code is available to users under the GNU General Public Lice
 
 ## Disclaimer
 
-Dr. Robotnik's Ring Racers is a work of fan art made available for free without intent to profit or harm the intellectual property rights of the original works it is based on. Kart Krew Dev is in no way affiliated with SEGA Corporation. We do not claim ownership of any of SEGA's intellectual property used in Dr. Robotnik's Ring Racers.
+Dr. Robotnik's Ring Racers, as well as Ring Racers AP, are works of fan art made available for free without intent to profit or harm the intellectual property rights of the original works it is based on. Kart Krew Dev is in no way affiliated with SEGA Corporation. We do not claim ownership of any of SEGA's intellectual property used in Dr. Robotnik's Ring Racers.
 
 # Development
 
@@ -80,11 +74,16 @@ After all prerequisites are set-up, configure and build using the following comm
     cmake --preset ninja-x86_mingw_static_vcpkg-develop
     cmake --build --preset ninja-x86_mingw_static_vcpkg-develop
 
+---
+
+Ring Racers AP adds in the additional constraint of needing to also be able to run Archipelago itself from source. You should make sure that you have a copy that you are able to get working before attempting to build. See here for more information: [Archipelago Running From Source](https://github.com/ArchipelagoMW/Archipelago/blob/main/docs/running%20from%20source.md)
+
+After that is set-up, CMake will need configured with `-DRRAP_ARCHIPELAGO_SOURCE_PATH=<path to Archipelago source code>`. This source will be modified in the process of generating the .apworld file, clone another copy of the Archipelago source if you aren't okay with this.
+
+If you had to set up a specific Python version and Ring Racers AP isn't able to auto-detect it, then you may also need to set `-DRRAP_PYTHON_EXECUTABLE=<path to python>`.
+
 ## Contributing
 
-We welcome external contributions from the community. If you are planning on making a large feature you intend to contribute to the project, please consider reaching out to us in the Kart Krew Dev public Discord server so we can coordinate with you.
-
-Our primary source repository is [hosted on gitlab.com](https://gitlab.com/kart-krew-dev/ring-racers). The Github repository is a mirror of this. If you submit a Pull Request to the Github repository, please keep in mind that we do not consistently monitor that mirror and may not see your request.
+I (TehRealSalt) am happy to welcome any external contributions! If you are planning on making a large feature you intend to contribute to the project, consider [opening an issue](https://codeberg.org/TehRealSalt/RingRacersAP/issues) so that we may discuss any finer details.
 
 All contributions must be made available under the GPL General Public License version 2.0, or public domain. Integrations for third party code must be made to code which is compatibly licensed.
-
