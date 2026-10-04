@@ -188,7 +188,7 @@ if(RRAP_BUILD_APWORLD)
 
 		# exec AP tasks
 		COMMAND "${Python3_EXECUTABLE}" "${RRAP_APWORLD_AP_UPDATE}" --yes
-		COMMAND "${Python3_EXECUTABLE}" "${RRAP_APWORLD_AP_LAUNCHER}" "Build APWorlds" -- ${RRAP_APWORLD_GAME_NAME} # 0.6.7 doesn't support --skip_open_folder
+		COMMAND "${Python3_EXECUTABLE}" "${RRAP_APWORLD_AP_LAUNCHER}" "Build APWorlds" -- ${RRAP_APWORLD_GAME_NAME} --skip_open_folder
 		COMMAND "${Python3_EXECUTABLE}" "${RRAP_APWORLD_AP_LAUNCHER}" "Generate Template Options" -- --skip_open_folder
 
 		# copy generated stuff back over

@@ -11,7 +11,7 @@ jobs:
       run:
         shell: bash
     env:
-      AP_TAG: 0.6.7
+      AP_TAG: 0.6.8
 
     steps:
       - name: Checkout
@@ -25,29 +25,6 @@ jobs:
           git clone --depth 1 --branch ${AP_TAG} https://github.com/ArchipelagoMW/Archipelago.git "${GITHUB_WORKSPACE}/Archipelago"
           python3 -m venv "${GITHUB_WORKSPACE}/Archipelago/.venv"
           "${GITHUB_WORKSPACE}/Archipelago/.venv/bin/python3" -m pip install --upgrade pip
-
-      #
-      # !! SHIT HACK ALERT !!
-      #
-      # They have a pretty terrible dependency bug in 0.6.7 that reared its
-      # head after some random package updated, so that makes 0.6.7 unusable
-      # on its own... but we need 0.6.7 so that the manifest is generated
-      # correctly, because that was the **whole god damn point** of moving to
-      # generating the .apworld with Archipelago itself instead of zip.
-      #
-      # Can you tell that I am irrationally annoyed due to losing several hours
-      # to this? Anyways, get rid of this garbage step as soon as 0.6.8 is out.
-      # Thanks, future me.
-      #
-      # This patch is just the diff from ArchipelagoMW/Archipelago/pull/6309
-      #
-      # !! SHIT HACK ALERT !!
-      #
-      - name: Fix Archipelago
-        run: |
-          git -C "${GITHUB_WORKSPACE}/Archipelago" apply --check "${GITHUB_WORKSPACE}/.forgejo/fix-archipelago-067.patch"
-          git -C "${GITHUB_WORKSPACE}/Archipelago" apply "${GITHUB_WORKSPACE}/.forgejo/fix-archipelago-067.patch"
-          git -C "${GITHUB_WORKSPACE}/Archipelago" diff --compact-summary
 
       - name: Configure
         run: |
