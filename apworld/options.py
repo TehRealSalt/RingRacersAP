@@ -38,18 +38,18 @@ class CharWinsCount(NamedRange):
 
     - **Exclude**: Require 100 wins per character, but exclude from logic. Every challenge that has this condition uses it as an alternative, so this doesn't remove any locations.
     - **Nerfed**: Require only 5 wins per character, in logic.
-    - **Vanilla**: Require 100 wins per character, in logic. Not recommended.
+    - **Less Nerfed**: Require 10 wins per character, in logic.
     """
 
     internal_name = "character_wins_count"
     display_name = "Character Wins Count"
     range_start = 0
-    range_end = 100
+    range_end = 10
     default = 0
     special_range_names = {
         "exclude": 0,
         "nerfed": 5,
-        "vanilla": 100,
+        "less_nerfed": 10,
     }
 
 
