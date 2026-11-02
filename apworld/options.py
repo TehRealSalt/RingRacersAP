@@ -48,8 +48,7 @@ class CharWinsCount(NamedRange):
     default = 0
     special_range_names = {
         "exclude": 0,
-        "nerfed": 5,
-        "less_nerfed": 10,
+        "include": 1,
     }
 
 
