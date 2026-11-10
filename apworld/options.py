@@ -34,11 +34,10 @@ class StartingDriverPool(Choice):
 
 class CharWinsCount(NamedRange):
     """
-    Alter the number of wins required for any "100 wins playing as X" challenges.
+    Alters the number of wins required for any "100 wins playing as X" challenges.
 
-    - **Exclude**: Require 100 wins per character, but exclude from logic. Every challenge that has this condition uses it as an alternative, so this doesn't remove any locations.
-    - **Nerfed**: Require only 5 wins per character, in logic.
-    - **Less Nerfed**: Require 10 wins per character, in logic.
+    - **Exclude**: Exclude from logic. (Every challenge that has this condition uses it as an alternative, so this doesn't remove any locations.)
+    - **Include**: Include in logic, require only 1 win per character.
     """
 
     internal_name = "character_wins_count"
