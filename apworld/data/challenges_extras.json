@@ -173,7 +173,8 @@
 			"item_type": "hardspeed",
 			"class": "progression",
 			"tags": [
-				"Extras"
+				"Extras",
+				"Difficulty"
 			]
 		},
 		{
@@ -185,7 +186,7 @@
 			"class": "progression",
 			"tags": [
 				"Extras",
-				"Difficulty"
+				"Time Attack"
 			]
 		},
 		{
@@ -219,7 +220,8 @@
 			"item_type": "spbattack",
 			"class": "progression",
 			"tags": [
-				"Extras"
+				"Extras",
+				"Time Attack"
 			]
 		},
 		{
@@ -256,6 +258,20 @@
 			"tags": [
 				"Extras",
 				"Difficulty"
+			]
+		},
+		{
+			"id": 7000,
+			"name": "Progressive Attack Mode",
+			"label": "Progressive Attack Mode",
+			"progressive_mapping": [
+				703,
+				706
+			],
+			"class": "progression",
+			"tags": [
+				"Extras",
+				"Time Attack"
 			]
 		}
 	]

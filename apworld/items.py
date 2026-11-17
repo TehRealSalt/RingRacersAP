@@ -197,9 +197,10 @@ def create_all_items(world: RingRacersWorld) -> None:
 
     item_pool.append(world.create_item("Prison Break Mode"))
     item_pool.append(world.create_item("Special Mode"))
-    item_pool.append(world.create_item("Time Attack Mode"))
     item_pool.append(world.create_item("Encore Mode"))
-    item_pool.append(world.create_item("SPB Attack Mode"))
+
+    for _ in world.progressive_item_mapping["Progressive Attack Mode"]:
+        item_pool.append(world.create_item("Progressive Attack Mode"))
 
     for _ in world.progressive_item_mapping["Progressive Difficulty"]:
         item_pool.append(world.create_item("Progressive Difficulty"))
