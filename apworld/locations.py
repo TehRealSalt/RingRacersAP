@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 from BaseClasses import ItemClassification, Location
 
-from . import items, jsondata
+from . import items, rules, jsondata
 
 if TYPE_CHECKING:
     from .world import RingRacersWorld
@@ -122,7 +122,7 @@ def create_events(world: RingRacersWorld) -> None:
 
                 map_region.add_event(
                     event_name, "!Medal",
-                    rule=lambda state: state.has("Time Attack Mode", world.player),
+                    rule=rules.HaveTimeAttack(),
                     location_type=RingRacersLocation, item_type=items.RingRacersItem
                 )
 
@@ -134,7 +134,7 @@ def create_events(world: RingRacersWorld) -> None:
 
                 map_region.add_event(
                     event_name, "!Medal",
-                    rule=lambda state: state.has("SPB Attack Mode", world.player),
+                    rule=rules.HaveSPBAttack(),
                     location_type=RingRacersLocation, item_type=items.RingRacersItem
                 )
 
@@ -146,7 +146,7 @@ def create_events(world: RingRacersWorld) -> None:
 
                 map_region.add_event(
                     event_name, "!Medal",
-                    rule=lambda state: state.has("Prison Break Mode", world.player),
+                    rule=rules.HavePrisonBreak(),
                     location_type=RingRacersLocation, item_type=items.RingRacersItem
                 )
 

@@ -64,12 +64,34 @@ class MapMysticMelody(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Racers"
 
 
 @dataclasses.dataclass()
+class HaveTimeAttack(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Racers"):
+    @override
+    def _instantiate(self, world: "RingRacersWorld") -> Rule.Resolved:
+        return Has("Time Attack Mode").resolve(world)
+
+
+@dataclasses.dataclass()
+class HavePrisonBreak(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Racers"):
+    @override
+    def _instantiate(self, world: "RingRacersWorld") -> Rule.Resolved:
+        return Has("Prison Break Mode").resolve(world)
+
+
+@dataclasses.dataclass()
+class HaveSPBAttack(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Racers"):
+    @override
+    def _instantiate(self, world: "RingRacersWorld") -> Rule.Resolved:
+        # Menu flow requires Time Attack be accessible too
+        return HasAll("Time Attack Mode", "SPB Attack Mode").resolve(world)
+
+
+@dataclasses.dataclass()
 class MapTimeAttack(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Racers"):
     map_name: str
 
     @override
     def _instantiate(self, world: "RingRacersWorld") -> Rule.Resolved:
-        return (Has("Time Attack Mode") & CanReachRegion(self.map_name)).resolve(world)
+        return (HaveTimeAttack() & CanReachRegion(self.map_name)).resolve(world)
 
 
 @dataclasses.dataclass()
@@ -78,7 +100,7 @@ class MapPrisonBreak(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Racers")
 
     @override
     def _instantiate(self, world: "RingRacersWorld") -> Rule.Resolved:
-        return (Has("Prison Break Mode") & CanReachRegion(self.map_name)).resolve(world)
+        return (HavePrisonBreak() & CanReachRegion(self.map_name)).resolve(world)
 
 
 @dataclasses.dataclass()
@@ -87,7 +109,7 @@ class MapSPBAttack(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Racers"):
 
     @override
     def _instantiate(self, world: "RingRacersWorld") -> Rule.Resolved:
-        return (HasAll("Time Attack Mode", "SPB Attack Mode") & CanReachRegion(self.map_name)).resolve(world)
+        return (HaveSPBAttack() & CanReachRegion(self.map_name)).resolve(world)
 
 
 @dataclasses.dataclass()
