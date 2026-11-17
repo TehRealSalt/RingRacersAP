@@ -40,7 +40,7 @@ class HaveGroupPercentage(Rule["RingRacersWorld"], game="Dr. Robotnik's Ring Rac
         total = len(item_names)
 
         # +99 so that we round up
-        count = ((self.percent + 99) * total) // 100
+        count = ((self.percent * total) + 99) // 100
 
         return HasGroupUnique(self.item_name_group, count).resolve(world)
 
