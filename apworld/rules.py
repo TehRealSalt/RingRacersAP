@@ -776,7 +776,7 @@ def set_follower_challenge_location_rules(world: RingRacersWorld) -> None:
 
     world.set_rule(
         world.get_location("Challenge - Follower: Silver Sonic"),
-        CanReachRegion("Chaos Chute")
+        MapSPBAttack("Chaos Chute")
     )
 
     world.set_rule(
