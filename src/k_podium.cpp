@@ -430,6 +430,7 @@ void podiumData_s::Tick(void)
 		}
 		case PODIUM_ST_EXIT:
 		{
+#if 0
 			if (grandprixinfo.gp == true
 				&& grandprixinfo.cup != nullptr
 				&& grandprixinfo.cup->playcredits == true)
@@ -440,7 +441,11 @@ void podiumData_s::Tick(void)
 			{
 				nextmap = NEXTMAP_TITLE;
 			}
-
+#else
+			// [RRAP] No credits after cups, for pacing.
+			// Save it for the victory screen.
+			nextmap = NEXTMAP_TITLE;
+#endif
 			G_EndGame();
 			return;
 		}

@@ -7036,6 +7036,7 @@ static void M_DrawChallengeTile(INT16 i, INT16 j, INT32 x, INT32 y, UINT8 *flash
 	location = RRAP_GetLocation(num);
 	boolean checked = RRAP_LocationChecked(location);
 	boolean check_pending = RRAP_LocationCheckPending(location);
+	boolean possible = !checked && RRAP_LocationPossible(location);
 	boolean full_hint = RRAP_LocationFullHint(location);
 	boolean is_big_tile = RRAP_LocationIsBigTile(location);
 
@@ -7485,6 +7486,32 @@ static void M_DrawChallengeTile(INT16 i, INT16 j, INT32 x, INT32 y, UINT8 *flash
 	}
 
 drawborder:
+
+	// [RRAP]
+	if (location != NULL && possible)
+	{
+		char buffer[9];
+		INT32 timer = (challengesmenu.ticker / 4) % 8;
+
+		if (is_big_tile)
+		{
+			sprintf(buffer, "APBHILIx");
+		}
+		else
+		{
+			sprintf(buffer, "APCHILIx");
+		}
+
+		buffer[7] = '0' + (timer + 1);
+		pat = W_CachePatchName(buffer, PU_CACHE);
+
+		V_DrawFixedPatch(
+			x*FRACUNIT, y*FRACUNIT,
+			FRACUNIT,
+			0, pat,
+			NULL
+		);
+	}
 
 	if (location != NULL && check_pending)
 	{

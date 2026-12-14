@@ -10,7 +10,10 @@
 				"Challenges",
 				"Maps",
 				"Tutorials"
-			]
+			],
+			"logic": {
+				"rule": "FirstBoot"
+			}
 		},
 		{
 			"id": 751,
@@ -22,7 +25,22 @@
 				"Challenges",
 				"Maps",
 				"Tutorials"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_Ring",
+							"trophy": "Bronze"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 752,
@@ -34,7 +52,22 @@
 				"Challenges",
 				"Maps",
 				"Tutorials"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_Spring",
+							"trophy": "Bronze"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 753,
@@ -46,7 +79,22 @@
 				"Challenges",
 				"Maps",
 				"Tutorials"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_Invincible",
+							"trophy": "Bronze"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 754,
@@ -58,7 +106,13 @@
 				"Challenges",
 				"Maps",
 				"Tutorials"
-			]
+			],
+			"logic": {
+				"rule": "HasAny",
+				"args": {
+					"item_names": ["Rocket Cup Access", "Goggles Cup Access"]
+				}
+			}
 		}
 	],
 	"items": [
@@ -71,6 +125,7 @@
 			"class": "progression",
 			"tags": [
 				"Maps",
+				"Individual Maps",
 				"Tutorials"
 			]
 		},
@@ -83,6 +138,7 @@
 			"class": "progression",
 			"tags": [
 				"Maps",
+				"Individual Maps",
 				"Tutorials"
 			]
 		},
@@ -95,6 +151,7 @@
 			"class": "progression",
 			"tags": [
 				"Maps",
+				"Individual Maps",
 				"Tutorials"
 			]
 		},
@@ -107,6 +164,7 @@
 			"class": "progression_deprioritized_skip_balancing",
 			"tags": [
 				"Maps",
+				"Individual Maps",
 				"Tutorials"
 			]
 		},
@@ -119,6 +177,7 @@
 			"class": "progression_deprioritized_skip_balancing",
 			"tags": [
 				"Maps",
+				"Individual Maps",
 				"Tutorials"
 			]
 		}

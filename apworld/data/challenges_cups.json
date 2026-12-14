@@ -9,7 +9,10 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "FirstBoot"
+			}
 		},
 		{
 			"id": 602,
@@ -20,7 +23,22 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_Ring",
+							"trophy": "Bronze"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 603,
@@ -31,7 +49,22 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_Sneaker",
+							"trophy": "Bronze"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 604,
@@ -42,7 +75,22 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_Spring",
+							"trophy": "Bronze"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 605,
@@ -53,7 +101,22 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_Barrier",
+							"trophy": "Bronze"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 606,
@@ -64,18 +127,48 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_Invincible",
+							"trophy": "Bronze"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 607,
 			"name": "Challenge - Extra Cup",
 			"label": "Extra Cup",
-			"description": "GRAND PRIX: Get Bronze or better in EMERALD CUP, & complete the Brakes Tutorial",
+			"description": "GRAND PRIX: Get Bronze or better in EMERALD CUP",
 			"condition_set": 610,
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_Emerald",
+							"trophy": "Bronze"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 608,
@@ -87,7 +180,22 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_Extra",
+							"trophy": "Bronze"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 609,
@@ -99,7 +207,22 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_Extra",
+							"trophy": "Bronze"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 610,
@@ -111,7 +234,22 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_Extra",
+							"trophy": "Bronze"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 611,
@@ -123,7 +261,22 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_Extra",
+							"trophy": "Bronze"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 612,
@@ -135,19 +288,49 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_Extra",
+							"trophy": "Bronze"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 613,
 			"name": "Challenge - Super Cup",
 			"label": "Super Cup",
-			"description": "GRAND PRIX: Get Bronze or better in EXTRA CUP, & complete the Drifting Tutorial",
+			"description": "GRAND PRIX: Get Bronze or better in EXTRA CUP",
 			"condition_set": 609,
 			"big_tile": true,
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_Extra",
+							"trophy": "Bronze"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 614,
@@ -159,7 +342,14 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "AllCupRecords",
+				"args": {
+					"last_cup_name": "RR_Egg",
+					"trophy": "Bronze"
+				}
+			}
 		},
 		{
 			"id": 615,
@@ -170,7 +360,37 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "AllCupRecords",
+						"args": {
+							"last_cup_name": "RR_Goggles",
+							"trophy": "Bronze"
+						}
+					},
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "PodiumCup",
+								"args": {
+									"cup_name": "RR_Ring",
+									"trophy": "Bronze"
+								}
+							},
+							{
+								"rule": "PodiumPrize"
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": 616,
@@ -181,7 +401,37 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "AllCupRecords",
+						"args": {
+							"last_cup_name": "RR_Timer",
+							"trophy": "Bronze"
+						}
+					},
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "PodiumCup",
+								"args": {
+									"cup_name": "RR_Sneaker",
+									"trophy": "Bronze"
+								}
+							},
+							{
+								"rule": "PodiumPrize"
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": 617,
@@ -192,7 +442,37 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "AllCupRecords",
+						"args": {
+							"last_cup_name": "RR_Grow",
+							"trophy": "Bronze"
+						}
+					},
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "PodiumCup",
+								"args": {
+									"cup_name": "RR_Spring",
+									"trophy": "Bronze"
+								}
+							},
+							{
+								"rule": "PodiumPrize"
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": 618,
@@ -203,7 +483,37 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "AllCupRecords",
+						"args": {
+							"last_cup_name": "RR_Chao",
+							"trophy": "Bronze"
+						}
+					},
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "PodiumCup",
+								"args": {
+									"cup_name": "RR_Barrier",
+									"trophy": "Bronze"
+								}
+							},
+							{
+								"rule": "PodiumPrize"
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": 619,
@@ -214,7 +524,37 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "AllCupRecords",
+						"args": {
+							"last_cup_name": "RR_Wing",
+							"trophy": "Bronze"
+						}
+					},
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "PodiumCup",
+								"args": {
+									"cup_name": "RR_Invincible",
+									"trophy": "Bronze"
+								}
+							},
+							{
+								"rule": "PodiumPrize"
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": 620,
@@ -225,7 +565,37 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "AllCupRecords",
+						"args": {
+							"last_cup_name": "RR_Mega",
+							"trophy": "Bronze"
+						}
+					},
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "PodiumCup",
+								"args": {
+									"cup_name": "RR_Emerald",
+									"trophy": "Bronze"
+								}
+							},
+							{
+								"rule": "PodiumPrize"
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": 621,
@@ -236,7 +606,37 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "AllCupRecords",
+						"args": {
+							"last_cup_name": "RR_Phantom",
+							"trophy": "Bronze"
+						}
+					},
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "PodiumCup",
+								"args": {
+									"cup_name": "RR_Extra",
+									"trophy": "Bronze"
+								}
+							},
+							{
+								"rule": "PodiumPrize"
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": 622,
@@ -248,7 +648,37 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "AllCupRecords",
+						"args": {
+							"last_cup_name": "RR_Flash",
+							"trophy": "Bronze"
+						}
+					},
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "PodiumCup",
+								"args": {
+									"cup_name": "RR_S.P.B.",
+									"trophy": "Bronze"
+								}
+							},
+							{
+								"rule": "PodiumPrize"
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": 623,
@@ -260,7 +690,37 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "AllCupRecords",
+						"args": {
+							"last_cup_name": "RR_Swap",
+							"trophy": "Bronze"
+						}
+					},
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "PodiumCup",
+								"args": {
+									"cup_name": "RR_Rocket",
+									"trophy": "Bronze"
+								}
+							},
+							{
+								"rule": "PodiumPrize"
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": 624,
@@ -272,7 +732,37 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "AllCupRecords",
+						"args": {
+							"last_cup_name": "RR_Shrink",
+							"trophy": "Bronze"
+						}
+					},
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "PodiumCup",
+								"args": {
+									"cup_name": "RR_Aqua",
+									"trophy": "Bronze"
+								}
+							},
+							{
+								"rule": "PodiumPrize"
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": 625,
@@ -284,7 +774,37 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "AllCupRecords",
+						"args": {
+							"last_cup_name": "RR_Bomb",
+							"trophy": "Bronze"
+						}
+					},
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "PodiumCup",
+								"args": {
+									"cup_name": "RR_Lightning",
+									"trophy": "Bronze"
+								}
+							},
+							{
+								"rule": "PodiumPrize"
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": 626,
@@ -296,7 +816,37 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "AllCupRecords",
+						"args": {
+							"last_cup_name": "RR_Power",
+							"trophy": "Bronze"
+						}
+					},
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "PodiumCup",
+								"args": {
+									"cup_name": "RR_Flame",
+									"trophy": "Bronze"
+								}
+							},
+							{
+								"rule": "PodiumPrize"
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": 627,
@@ -308,7 +858,37 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "AllCupRecords",
+						"args": {
+							"last_cup_name": "RR_Genesis",
+							"trophy": "Bronze"
+						}
+					},
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "PodiumCup",
+								"args": {
+									"cup_name": "RR_Super",
+									"trophy": "Bronze"
+								}
+							},
+							{
+								"rule": "PodiumPrize"
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": 628,
@@ -320,7 +900,37 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "AllCupRecords",
+						"args": {
+							"last_cup_name": "RR_Skate",
+							"trophy": "Bronze"
+						}
+					},
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "PodiumCup",
+								"args": {
+									"cup_name": "RR_Egg",
+									"trophy": "Bronze"
+								}
+							},
+							{
+								"rule": "PodiumPrize"
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": 698,
@@ -332,7 +942,25 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_Phantom",
+							"trophy": "Bronze"
+						}
+					},
+					{
+						"rule": "PodiumPrize"
+					}
+				]
+			}
 		},
 		{
 			"id": 699,
@@ -344,7 +972,25 @@
 			"tags": [
 				"Challenges",
 				"Cups"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_Skate",
+							"trophy": "Bronze"
+						}
+					},
+					{
+						"rule": "PodiumPrize"
+					}
+				]
+			}
 		}
 	],
 	"items": [
@@ -356,7 +1002,8 @@
 			"cup": "RR_Ring",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRAA"
 		},
@@ -368,7 +1015,8 @@
 			"cup": "RR_Sneaker",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRAB"
 		},
@@ -380,7 +1028,8 @@
 			"cup": "RR_Spring",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRAC"
 		},
@@ -392,7 +1041,8 @@
 			"cup": "RR_Barrier",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRAD"
 		},
@@ -404,7 +1054,8 @@
 			"cup": "RR_Invincible",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRAE"
 		},
@@ -416,7 +1067,8 @@
 			"cup": "RR_Emerald",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRAF"
 		},
@@ -428,7 +1080,8 @@
 			"cup": "RR_Extra",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRAG"
 		},
@@ -440,7 +1093,8 @@
 			"cup": "RR_S.P.B.",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRAH"
 		},
@@ -452,7 +1106,8 @@
 			"cup": "RR_Rocket",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRAI"
 		},
@@ -464,7 +1119,8 @@
 			"cup": "RR_Aqua",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRAJ"
 		},
@@ -476,7 +1132,8 @@
 			"cup": "RR_Lightning",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRAK"
 		},
@@ -488,7 +1145,8 @@
 			"cup": "RR_Flame",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRAL"
 		},
@@ -500,7 +1158,8 @@
 			"cup": "RR_Super",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRAM"
 		},
@@ -512,7 +1171,8 @@
 			"cup": "RR_Egg",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRAN"
 		},
@@ -524,7 +1184,8 @@
 			"cup": "RR_Goggles",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRBA"
 		},
@@ -536,7 +1197,8 @@
 			"cup": "RR_Timer",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRBB"
 		},
@@ -548,7 +1210,8 @@
 			"cup": "RR_Grow",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRBC"
 		},
@@ -560,7 +1223,8 @@
 			"cup": "RR_Chao",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRBD"
 		},
@@ -572,7 +1236,8 @@
 			"cup": "RR_Wing",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRBE"
 		},
@@ -584,7 +1249,8 @@
 			"cup": "RR_Mega",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRBF"
 		},
@@ -596,7 +1262,8 @@
 			"cup": "RR_Phantom",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRBG"
 		},
@@ -608,7 +1275,8 @@
 			"cup": "RR_Flash",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRBH"
 		},
@@ -620,7 +1288,8 @@
 			"cup": "RR_Swap",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRBI"
 		},
@@ -632,7 +1301,8 @@
 			"cup": "RR_Shrink",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRBJ"
 		},
@@ -644,7 +1314,8 @@
 			"cup": "RR_Bomb",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRBK"
 		},
@@ -656,7 +1327,8 @@
 			"cup": "RR_Power",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRBL"
 		},
@@ -668,7 +1340,8 @@
 			"cup": "RR_Genesis",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRBM"
 		},
@@ -680,7 +1353,8 @@
 			"cup": "RR_Skate",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRBN"
 		},
@@ -692,7 +1366,8 @@
 			"cup": "RR_Recycle_A",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRCA"
 		},
@@ -704,7 +1379,8 @@
 			"cup": "RR_Recycle_B",
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			],
 			"icon": "UN_RRCB"
 		},
@@ -746,7 +1422,8 @@
 			],
 			"class": "progression",
 			"tags": [
-				"Cups"
+				"Cups",
+				"Maps"
 			]
 		}
 	]

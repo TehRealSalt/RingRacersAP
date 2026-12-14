@@ -179,6 +179,7 @@ add_executable(SRB2SDL2 MACOSX_BUNDLE WIN32
 	p_deepcopy.cpp
 	# [RR-AP]
 	ap_main.cpp
+	ap_rules.cpp
 )
 
 # Always compile some files with optimizations in Debug config.

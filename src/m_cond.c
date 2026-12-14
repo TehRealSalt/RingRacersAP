@@ -1307,8 +1307,7 @@ boolean M_CheckCondition(condition_t *cn, player_t *player)
 			if (cn->requirement < 0)
 				return false;
 
-			UINT32 wins_required = RRAP_CapCharacterWins(cn->extrainfo1);
-			return (skins[cn->requirement]->records.wins >= wins_required);
+			return (skins[cn->requirement]->records.wins >= cn->extrainfo1);
 		}
 
 		case UC_ALLCUPRECORDS:
@@ -1421,7 +1420,7 @@ boolean M_CheckCondition(condition_t *cn, player_t *player)
 			}
 			else
 			{
-				RRAP_CountItems(cn->extrainfo1, &total, &unlocked);
+				RRAP_CountItemsByType(cn->extrainfo1, &total, &unlocked);
 			}
 
 			if (!total)
@@ -2148,15 +2147,13 @@ static const char *M_GetConditionString(condition_t *cn)
 
 		case UC_CHARACTERWINS:
 		{
-			UINT32 wins_required = RRAP_CapCharacterWins(cn->extrainfo1);
-
 			if (cn->requirement < 0 || !skins[cn->requirement]->realname[0])
-				return va("INVALID CHAR CONDITION \"%d:%d:%d\"", cn->type, cn->requirement, wins_required);
+				return va("INVALID CHAR CONDITION \"%d:%d:%d\"", cn->type, cn->requirement, cn->extrainfo1);
 
 			work = M_GetConditionCharacter(cn->requirement, true);
 			return va("win %d Round%s as %s",
-				wins_required,
-				wins_required == 1 ? "" : "s",
+				cn->extrainfo1,
+				cn->extrainfo1 == 1 ? "" : "s",
 				work);
 		}
 
@@ -2822,7 +2819,7 @@ char *M_BuildConditionSetString(INT64 ap_location_id)
 	condition_t *cn;
 	size_t len = 1024, worklen;
 	static char message[1024] = "";
-	const char *work = NULL;
+	char *work = NULL;
 	size_t i;
 
 	message[0] = '\0';
@@ -2841,156 +2838,12 @@ char *M_BuildConditionSetString(INT64 ap_location_id)
 		len--;
 	}
 
-	UINT8 cd_count = RRAP_LocationPrisonCDCount(location);
-	if (cd_count)
-	{
-		work = va(
-			"GRAND PRIX: grab %d CD%s from Prison Eggs",
-			cd_count,
-			(cd_count == 1) ? "" : "s"
-		);
-		worklen = strlen(work);
-		strncat(message, work, len);
-		len -= worklen;
-
-		return V_ScaledWordWrap(
-			DESCRIPTIONWIDTH << FRACBITS,
-			FRACUNIT, FRACUNIT, FRACUNIT,
-			0,
-			TINY_FONT,
-			message
-		);
-	}
-
-	INT32 spray_can_map = RRAP_LocationSprayCanMapID(location);
-	if (spray_can_map)
-	{
-		// [RRAP]
-		char *title = M_BuildConditionTitle(spray_can_map - 1);
-
-		work = va("Get the Spray Can in %s", title);
-		worklen = strlen(work);
-		strncat(message, work, len);
-		len -= worklen;
-
-		Z_Free(title);
-
-		return V_ScaledWordWrap(
-			DESCRIPTIONWIDTH << FRACBITS,
-			FRACUNIT, FRACUNIT, FRACUNIT,
-			0,
-			TINY_FONT,
-			message
-		);
-	}
-
-	UINT16 condition_set = RRAP_LocationConditionSet(location);
-	if (!condition_set)
-	{
-		return NULL;
-	}
-
-	struct conditionset_traverser_s {
-		conditionset_t *c;
-		size_t i;
-		UINT32 lastID;
-		UINT8 stopasap;
-	};
-
-	struct conditionset_traverser_s current = {0};
-	current.c = &conditionSets[condition_set - 1];
-	current.i = current.lastID = current.stopasap = 0;
-
-	struct conditionset_traverser_s restore = {0};
-	restore.c = NULL;
-
-	do {
-		if (current.stopasap == UINT8_MAX)
-		{
-			// Sentinel value for recursion
-			current.stopasap = 0;
-		}
-		else if (restore.c)
-		{
-			// De-recur
-			current = restore;
-			current.i++;
-
-			restore.c = NULL;
-		}
-
-		for (; current.i < current.c->numconditions; ++current.i)
-		{
-			cn = &current.c->condition[current.i];
-
-			if (current.i > 0)
-			{
-				worklen = 0;
-				if (current.lastID != cn->id)
-				{
-					current.stopasap = 0;
-					worklen = 6;
-					strncat(message, " - OR ", len);
-				}
-				else if (current.stopasap == 0 && cn->type != UC_COMMA)
-				{
-					worklen = 1;
-					strncat(message, " ", len);
-				}
-				len -= worklen;
-			}
-
-			current.lastID = cn->id;
-
-			if (current.stopasap == 1)
-			{
-				// Secret challenge -- show unrelated condition IDs
-				continue;
-			}
-
-			if (cn->type == UC_CONDITIONSET
-			&& restore.c == NULL
-			&& cn->requirement
-			&& cn->requirement <= MAXCONDITIONSETS)
-			{
-				// Conditionset description! Can only recursion once at a time
-				restore = current;
-				current.c = &conditionSets[cn->requirement-1];
-				current.i = current.lastID = 0;
-				current.stopasap = UINT8_MAX;
-				break;
-			}
-
-			work = M_GetConditionString(cn);
-			if (work == NULL)
-			{
-				current.stopasap = 1;
-				if (message[0] && message[1])
-					work = "???";
-				else
-					work = "(Find other secrets to learn about this...)";
-			}
-			else if (cn->type == UC_DESCRIPTIONOVERRIDE)
-			{
-				current.stopasap = 2;
-			}
-			worklen = strlen(work);
-
-			strncat(message, work, len);
-			len -= worklen;
-
-			if (current.stopasap == 2)
-			{
-				// Description override - hide all further ones
-				break;
-			}
-		}
-	} while (restore.c);
-
-	if (message[0] == '\0')
-	{
-		return NULL;
-	}
+	// [RRAP]
+	work = RRAP_LocationDescription(location);
+	worklen = strlen(work);
+	strncat(message, work, len);
+	len -= worklen;
+	Z_Free(work);
 
 	// Valid sentence capitalisation handling.
 	{
@@ -3025,15 +2878,6 @@ char *M_BuildConditionSetString(INT64 ap_location_id)
 		}
 	}
 
-#if 0 // [RRAP]
-	if (usedTourney
-		&& unlockables[unlockid].conditionset == CH_FURYBIKE
-		&& gamedata->unlocked[unlockid] == false)
-	{
-		strcpy(message, "Power shrouds this challenge in darkness... (Return here without Tournament Mode!)\0");
-	}
-#endif
-
 	// Finally, do a clean wordwrap!
 	return V_ScaledWordWrap(
 		DESCRIPTIONWIDTH << FRACBITS,
@@ -3059,6 +2903,12 @@ static boolean M_CheckUnlockConditions(player_t *player)
 		if ((gamedata->achieved[i] = (M_CheckConditionSet(c, player))) != true)
 			continue;
 
+		ret = true;
+	}
+
+	// [RRAP]
+	if (RRAP_UpdateAchievedLocations(player))
+	{
 		ret = true;
 	}
 
@@ -3398,6 +3248,7 @@ boolean M_CupLocked(cupheader_t *cup)
 
 boolean M_CupSecondRowLocked(void)
 {
+#if 0
 	// The following was pre-optimised for cached behaviour.
 	// It would need a refactor if the cache system were to
 	// change, maybe to iterate over unlockable_t instead.
@@ -3421,6 +3272,10 @@ boolean M_CupSecondRowLocked(void)
 	}
 
 	return true;
+#else
+	// [RRAP] Don't need to hide cups
+	return false;
+#endif
 }
 
 boolean M_MapLocked(UINT16 mapnum)

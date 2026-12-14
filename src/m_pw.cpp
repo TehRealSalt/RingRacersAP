@@ -40,6 +40,9 @@
 #include "sounds.h"
 #include "z_zone.h"
 
+// [RRAP]
+#include "ap_main.h"
+
 //
 // [RRAP] TODO - passwords need overhauled.
 //
@@ -206,7 +209,7 @@ void f_tournament()
 		"for Archipelago -- sorry!\n"
 	);
 #endif
-	
+
 	M_StartMessage("Tournament Mode", text, NULL, MM_NOTHING, NULL, NULL);
 }
 
@@ -839,9 +842,11 @@ try_password_e M_TryPassword(const char *password, boolean conditions)
 	for (Pw& pw : passwords)
 		add_job(pw.hash_.data(), &pw);
 
+#if 0 // [RRAP]
 	// Only consider challenges passwords as needed.
 	if (conditions && !usedTourney)
 		iter_conditions([&](condition_t* cn) { add_job((const UINT8*)cn->stringvar, cn); });
+#endif
 
 	try_password_e return_code = M_PW_INVALID;
 	if (!std::holds_alternative<std::monostate>(result))
@@ -966,4 +971,7 @@ void M_PasswordInit(void)
 	passwords.emplace_back(f_difficulty, "MKjOtEFLkgXf21uiECdBTU6XtbkuFWaGh7i8znKo7JrXXEDrCBJmGwINvPg0T3TLn0zlscLvmC5nve7I+NTrnA==");
 	passwords.emplace_back(f_keys, "jgsD6UJ2Xa10QcS2ZDJwcvpd4iia3AXIG8wDDSsHX7kFH5jEXnym45yaNZG9hIKEvBMpVONKR0YTA6JBAQRCvg==");
 	passwords.emplace_back(f_levelskull, "hpQP2tC+TGVQojDcYaC4236+QZZR8Tj/OQb1dAkjnMNpc0/AAdRAIQSveLqd7xW2Dw62Fc3noEkeYTHQkPa+WQ==");
+	// [RRAP] hardcoded Ring the Racer's password
+	passwords.emplace_back([] { RRAP_SetRtRPassword(); }, "9uqCspB0PVJboYC0iJudcjMyHtPECqcpaI7NbZiH1cDr+6x0xjUWVk5OS8ggIxWW4mvSsBgQPO4pe2I8fgkL0A==");
+	// TODO: re-add the other passwords as cheats that grant the item, not the location
 }

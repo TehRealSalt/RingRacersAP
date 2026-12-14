@@ -10,7 +10,22 @@
 			"tags": [
 				"Challenges",
 				"Extras"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "RoundsPlayed",
+						"args": {
+							"count": 1,
+							"gametype": "Prisons"
+						}
+					},
+					{
+						"rule": "TutorialSkip"
+					}
+				]
+			}
 		},
 		{
 			"id": 701,
@@ -22,7 +37,10 @@
 			"tags": [
 				"Challenges",
 				"Extras"
-			]
+			],
+			"logic": {
+				"rule": "AllChaos"
+			}
 		},
 		{
 			"id": 702,
@@ -34,7 +52,41 @@
 			"tags": [
 				"Challenges",
 				"Extras"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "PodiumCup",
+								"args": {
+									"cup_name": "RR_Egg",
+									"trophy": "Bronze"
+								}
+							}
+						]
+					},
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "AllAncientGears"
+							},
+							{
+								"rule": "IsMap",
+								"args": {
+									"map_name": "RR_SunbeamParadisePlayground"
+								}
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": 703,
@@ -46,7 +98,22 @@
 			"tags": [
 				"Challenges",
 				"Extras"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "RoundsPlayed",
+						"args": {
+							"count": 1,
+							"gametype": "Race"
+						}
+					},
+					{
+						"rule": "TutorialSkip"
+					}
+				]
+			}
 		},
 		{
 			"id": 704,
@@ -58,7 +125,10 @@
 			"tags": [
 				"Challenges",
 				"Extras"
-			]
+			],
+			"logic": {
+				"rule": "AllEmeralds"
+			}
 		},
 		{
 			"id": 705,
@@ -70,7 +140,14 @@
 			"tags": [
 				"Challenges",
 				"Extras"
-			]
+			],
+			"logic": {
+				"rule": "UnlockPercent",
+				"args": {
+					"percent": 100,
+					"group": "Cups"
+				}
+			}
 		},
 		{
 			"id": 706,
@@ -82,7 +159,24 @@
 			"tags": [
 				"Challenges",
 				"Extras"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "Has",
+						"args": {
+							"item_name": "Encore Mode"
+						}
+					},
+					{
+						"rule": "TotalMedals",
+						"args": {
+							"count": 500
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 708,
@@ -94,7 +188,33 @@
 			"tags": [
 				"Challenges",
 				"Extras"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "PodiumCup",
+								"args": {
+									"cup_name": "RR_Ring",
+									"trophy": "Bronze"
+								}
+							}
+						]
+					},
+					{
+						"rule": "PlaygroundRoute"
+					},
+					{
+						"rule": "TutorialSkip"
+					}
+				]
+			}
 		},
 		{
 			"id": 730,
@@ -106,7 +226,10 @@
 			"tags": [
 				"Challenges",
 				"Extras"
-			]
+			],
+			"logic": {
+				"rule": "Credits"
+			}
 		},
 		{
 			"id": 731,
@@ -117,7 +240,10 @@
 			"tags": [
 				"Challenges",
 				"Extras"
-			]
+			],
+			"logic": {
+				"rule": "Replay"
+			}
 		},
 		{
 			"id": 732,
@@ -128,7 +254,14 @@
 			"tags": [
 				"Challenges",
 				"Extras"
-			]
+			],
+			"logic": {
+				"rule": "UnlockPercent",
+				"args": {
+					"percent": 25,
+					"group": "Alt. Music"
+				}
+			}
 		},
 		{
 			"id": 733,
@@ -139,7 +272,33 @@
 			"tags": [
 				"Challenges",
 				"Extras"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "PodiumCup",
+								"args": {
+									"cup_name": "RR_Ring",
+									"trophy": "Bronze"
+								}
+							}
+						]
+					},
+					{
+						"rule": "PlaygroundRoute"
+					},
+					{
+						"rule": "TutorialSkip"
+					}
+				]
+			}
 		}
 	],
 	"items": [
@@ -261,9 +420,9 @@
 			]
 		},
 		{
-			"id": 7000,
-			"name": "Progressive Attack Mode",
-			"label": "Progressive Attack Mode",
+			"id": 7001,
+			"name": "Progressive Time Attack",
+			"label": "Progressive Time Attack",
 			"progressive_mapping": [
 				703,
 				706

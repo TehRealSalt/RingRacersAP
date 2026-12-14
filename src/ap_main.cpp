@@ -15,10 +15,12 @@
 
 #include <Archipelago.h>
 #include "ap_main.h"
+#include "ap_rules.hpp"
 
 #include <algorithm>
 #include <cctype>
 #include <string>
+#include <utility>
 
 #include "core/string.h"
 #include "core/hash_map.hpp"
@@ -45,6 +47,8 @@
 #include "k_battle.h"
 #include "k_grandprix.h"
 
+using namespace rrap;
+
 boolean g_ap_started;
 
 static const std::string g_ap_file_legal_chars = "abcdefghijklmnopqrstuvwxyz0123456789-_";
@@ -61,10 +65,10 @@ extern consvar_t cv_dummy_ap_password;
 static srb2::String g_ap_seed = "";
 static UINT32 g_ap_seed_hash = 0;
 
-static srb2::HashMap<INT64, rrap_location_t> g_ap_location_info;
-static srb2::HashMap<INT64, rrap_item_t> g_ap_item_info;
+static std::unordered_map<INT64, rrap_location_t> g_ap_location_info;
+static std::unordered_map<INT64, rrap_item_t> g_ap_item_info;
 
-static UINT32 g_character_wins_count = 0;
+static UINT8 g_character_wins_count = 0;
 static boolean g_simple_map_access = false;
 
 static UINT16 g_keygen_rate = GDCONVERT_ROUNDSTOKEY;
@@ -122,6 +126,54 @@ rrap_location_t::rrap_location_t(srb2::JsonValue json)
 		srb2::String tag = tag_value.get<srb2::String>();
 		_tags.emplace_back(tag);
 	}
+
+	if (json.contains("logic"))
+	{
+		srb2::JsonObject rule_obj = json.at("logic").get<srb2::JsonObject>();
+		_rule = rrap::RuleFactory::get().make_rule(rule_obj);
+	}
+}
+
+srb2::String rrap_location_t::describe() const
+{
+	if (_rule)
+	{
+		return _rule->describe();
+	}
+
+	return "";
+}
+
+boolean rrap_location_t::update_achieved(player_t *player)
+{
+	if (_achieved)
+	{
+		_possible = true;
+		return false;
+	}
+
+	boolean new_achieved = true;
+	boolean new_possible = true;
+
+	if (_rule)
+	{
+		new_achieved = _rule->achieved(player);
+
+		if (!new_achieved && !player)
+		{
+			// if it's achieved, then it was obviously possible
+			new_possible = _rule->possible();
+		}
+	}
+
+	_achieved = new_achieved;
+
+	if (!player)
+	{
+		_possible = new_possible;
+	}
+
+	return new_achieved;
 }
 
 void rrap_location_t::update_available()
@@ -484,6 +536,13 @@ rrap_item_t::rrap_item_t(srb2::JsonValue json)
 			_progressive_children.emplace_back(progressive_id);
 		}
 	}
+
+	srb2::JsonArray tags_array = json.at("tags").get<srb2::JsonArray>();
+	for (auto &tag_value : tags_array)
+	{
+		srb2::String tag = tag_value.get<srb2::String>();
+		_tags.emplace_back(tag);
+	}
 }
 
 const rrap_item_t &rrap_item_t::get_latest_progressive() const
@@ -520,6 +579,11 @@ UINT32 rrap_item_t::received(bool recurse) const
 	}
 
 	return count;
+}
+
+bool rrap_item_t::has_tag(srb2::String tag) const
+{
+	return (std::find(_tags.begin(), _tags.end(), tag) != _tags.end());
 }
 
 INT32 rrap_item_t::display_type(bool recurse) const
@@ -571,7 +635,7 @@ static void RRAP_LoadArchipelagoJSONLump(uint16_t wad_id, lumpnum_t lump_id)
 				INT64 index = location.id();
 				SRB2_ASSERT(index > 0);
 				SRB2_ASSERT(g_ap_location_info.find(index) == g_ap_location_info.end());
-				g_ap_location_info.try_emplace(index, location);
+				g_ap_location_info.try_emplace(index, std::move(location));
 			}
 		}
 
@@ -585,7 +649,7 @@ static void RRAP_LoadArchipelagoJSONLump(uint16_t wad_id, lumpnum_t lump_id)
 				INT64 index = item.id();
 				SRB2_ASSERT(index > 0);
 				SRB2_ASSERT(g_ap_item_info.find(index) == g_ap_item_info.end());
-				g_ap_item_info.try_emplace(index, item);
+				g_ap_item_info.try_emplace(index, std::move(item));
 			}
 		}
 	}
@@ -701,6 +765,21 @@ rrap_location_t *RRAP_GetLocation(INT64 location_id)
 	return &g_ap_location_info[location_id];
 }
 
+rrap_location_t *RRAP_GetLocationByName(const char *location_name)
+{
+	const auto location_str = srb2::String(location_name);
+
+	for (auto& [_, location] : g_ap_location_info)
+	{
+		if (location.name() == location_str)
+		{
+			return &location;
+		}
+	}
+
+	return nullptr;
+}
+
 rrap_item_t *RRAP_GetItem(INT64 item_id)
 {
 	if (!item_id || g_ap_item_info.find(item_id) == g_ap_item_info.end())
@@ -709,6 +788,21 @@ rrap_item_t *RRAP_GetItem(INT64 item_id)
 	}
 
 	return &g_ap_item_info[item_id];
+}
+
+rrap_item_t *RRAP_GetItemByName(const char *item_name)
+{
+	const auto item_str = srb2::String(item_name);
+
+	for (auto& [_, item] : g_ap_item_info)
+	{
+		if (item.name() == item_str)
+		{
+			return &item;
+		}
+	}
+
+	return nullptr;
 }
 
 UINT16 RRAP_ItemClassToSkinColor(UINT8 item_class)
@@ -789,6 +883,16 @@ boolean RRAP_LocationAchieved(rrap_location_t *location)
 	return location->achieved();
 }
 
+boolean RRAP_LocationPossible(rrap_location_t *location)
+{
+	if (!location)
+	{
+		return false;
+	}
+
+	return location->possible();
+}
+
 char *RRAP_LocationLabel(rrap_location_t *location)
 {
 	if (!location)
@@ -797,6 +901,22 @@ char *RRAP_LocationLabel(rrap_location_t *location)
 	}
 
 	return Z_StrDup( location->label().c_str() );
+}
+
+char *RRAP_LocationDescription(rrap_location_t *location)
+{
+	if (!location)
+	{
+		return nullptr;
+	}
+
+	srb2::String description = location->describe();
+	if (description.empty())
+	{
+		return nullptr;
+	}
+
+	return Z_StrDup( description.c_str() );
 }
 
 UINT8 RRAP_LocationPrisonCDCount(rrap_location_t *location)
@@ -1072,13 +1192,8 @@ UINT16 RRAP_ItemDisplayColor(rrap_item_t *item)
 	return item->display_color(true);
 }
 
-UINT32 RRAP_CapCharacterWins(UINT32 input)
+UINT8 RRAP_GetCharacterWinsCount(void)
 {
-	if (g_character_wins_count <= 0 || input < g_character_wins_count)
-	{
-		return input;
-	}
-
 	return g_character_wins_count;
 }
 
@@ -1633,6 +1748,27 @@ boolean RRAP_TestGoal(void)
 	return (num_trophies >= g_goal_num_trophies);
 }
 
+boolean RRAP_UpdateAchievedLocations(player_t *player)
+{
+	boolean updated = false;
+
+	for (auto& [index, location] : g_ap_location_info)
+	{
+		if (!location.available())
+		{
+			continue;
+		}
+
+		boolean updated_this = location.update_achieved(player);
+		if (updated_this)
+		{
+			updated = true;
+		}
+	}
+
+	return updated;
+}
+
 int RRAP_TestLocations(void)
 {
 	int response = 0;
@@ -1830,7 +1966,7 @@ INT64 RRAP_ChallengesMenuRandomFocus(INT32 level)
 	return selection[index];
 }
 
-void RRAP_CountItems(INT32 filter, INT64 *total, INT64 *count)
+void RRAP_CountItemsByType(INT32 filter, INT64 *total, INT64 *count)
 {
 	for (auto& [id, item] : g_ap_item_info)
 	{
@@ -1841,6 +1977,26 @@ void RRAP_CountItems(INT32 filter, INT64 *total, INT64 *count)
 		}
 
 		if (filter != SECRET_NONE && type != filter)
+		{
+			continue;
+		}
+
+		*total += 1;
+
+		if (item.received(true) > 0)
+		{
+			*count += 1;
+		}
+	}
+}
+
+void RRAP_CountItemsByTag(const char *tag_c_str, INT64 *total, INT64 *count)
+{
+	srb2::String tag = tag_c_str;
+
+	for (auto& [id, item] : g_ap_item_info)
+	{
+		if (!item.has_tag(tag))
 		{
 			continue;
 		}
@@ -2180,11 +2336,11 @@ static void RRAP_SlotData_APWorldVersion(std::string raw_string)
 
 static void RRAP_SlotData_CharWinsCount(int wins_count)
 {
-	if (wins_count < 0 || wins_count > 100)
+	if (wins_count < 0 || wins_count > 10)
 	{
 		CONS_Alert(
 			CONS_WARNING,
-			"Recieved invalid character_wins_count setting (expected 0 to 100, got %d). Resetting to 0, issues may occur!\n",
+			"Recieved invalid character_wins_count setting (expected 0 to 10, got %d). Resetting to 0, issues may occur!\n",
 			wins_count
 		);
 		wins_count = 0;
@@ -2533,4 +2689,16 @@ void RRAP_ConnectFromMenu(int32_t choice)
 	g_ap_password = cv_dummy_ap_password.string;
 
 	RRAP_Connect();
+}
+
+static boolean g_rtr_password = false;
+
+void RRAP_SetRtRPassword()
+{
+	g_rtr_password = true;
+}
+
+boolean RRAP_GetRtRPassword()
+{
+	return g_rtr_password;
 }

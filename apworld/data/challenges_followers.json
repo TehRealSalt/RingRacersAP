@@ -9,7 +9,27 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_MotobugMotorway"
+						}
+					},
+					{
+						"rule": "TrackHazard",
+						"args": {
+							"requirement": false
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 201,
@@ -20,7 +40,28 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_HoneycombHollow"
+						}
+					},
+					{
+						"rule": "FinishAllPrisons"
+					},
+					{
+						"rule": "WetPlayer",
+						"args": {
+							"wet_level": "Strict",
+							"label": "honey"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 202,
@@ -31,7 +72,13 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "MapSPBAttack",
+				"args": {
+					"map_name": "RR_MegaGreenHill"
+				}
+			}
 		},
 		{
 			"id": 203,
@@ -42,7 +89,24 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsSealedStar"
+					},
+					{
+						"rule": "SmashUFO"
+					},
+					{
+						"rule": "TargetAttackMethod",
+						"args": {
+							"attack_method": "Orbinaut"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 204,
@@ -53,7 +117,36 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_Labyrinth"
+						}
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Sonic"
+						}
+					},
+					{
+						"rule": "TouchOffroad",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FinishGrade",
+						"args": {
+							"grade": "A"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 205,
@@ -64,7 +157,10 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "ReturnMarkToSender"
+			}
 		},
 		{
 			"id": 206,
@@ -75,7 +171,13 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "PlayTime",
+				"args": {
+					"seconds": 8011
+				}
+			}
 		},
 		{
 			"id": 207,
@@ -86,7 +188,13 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "MapMysticMelody",
+				"args": {
+					"map_name": "RR_StarLight"
+				}
+			}
 		},
 		{
 			"id": 208,
@@ -97,7 +205,10 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "AllChaos"
+			}
 		},
 		{
 			"id": 215,
@@ -108,7 +219,33 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_PalmtreePanic"
+						}
+					},
+					{
+						"rule": "FinishGrade",
+						"args": {
+							"grade": "A"
+						}
+					},
+					{
+						"rule": "WetPlayer",
+						"args": {
+							"wet_level": "Standard"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 216,
@@ -119,7 +256,27 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Amy"
+						}
+					},
+					{
+						"rule": "FinishPlace",
+						"args": {
+							"placement": 1
+						}
+					},
+					{
+						"rule": "ChasedBySPB"
+					}
+				]
+			}
 		},
 		{
 			"id": 217,
@@ -130,7 +287,13 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "MapMysticMelody",
+				"args": {
+					"map_name": "RR_CollisionChaos"
+				}
+			}
 		},
 		{
 			"id": 218,
@@ -141,7 +304,13 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "MapSPBAttack",
+				"args": {
+					"map_name": "RR_LavenderShrine"
+				}
+			}
 		},
 		{
 			"id": 219,
@@ -152,7 +321,13 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "GrowConsecutiveBeams",
+				"args": {
+					"count": 4
+				}
+			}
 		},
 		{
 			"id": 220,
@@ -163,7 +338,27 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_SpringYard"
+						}
+					},
+					{
+						"rule": "Speedometer",
+						"args": {
+							"percent": 500
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 221,
@@ -174,7 +369,21 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "MetalSonic"
+						}
+					},
+					{
+						"rule": "GiantRacerShrunkenOrbi"
+					}
+				]
+			}
 		},
 		{
 			"id": 222,
@@ -185,7 +394,33 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_TrapTower"
+						}
+					},
+					{
+						"rule": "TrackHazard",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FallOff",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FinishPerfect"
+					}
+				]
+			}
 		},
 		{
 			"id": 223,
@@ -196,7 +431,46 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsBonusRound"
+							},
+							{
+								"rule": "IsCharacter",
+								"args": {
+									"skin_name": "Silver"
+								}
+							},
+							{
+								"rule": "IsMap",
+								"args": {
+									"map_name": "RR_CDSpecialStage8"
+								}
+							},
+							{
+								"rule": "FinishTime",
+								"args": {
+									"seconds": 60
+								}
+							}
+						]
+					},
+					{
+						"rule": "Emblem",
+						"args": {
+							"emblem_id": 1682,
+							"access_map_name": "RR_CDSpecialStage8",
+							"access_items": ["Prison Break Mode"]
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 224,
@@ -207,7 +481,15 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "Emblem",
+				"args": {
+					"emblem_id": 1532,
+					"access_map_name": "RR_CDSpecialStage8",
+					"access_items": ["Time Attack Mode"]
+				}
+			}
 		},
 		{
 			"id": 230,
@@ -218,7 +500,15 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "Emblem",
+				"args": {
+					"emblem_id": 402,
+					"access_map_name": "RR_HillTop",
+					"access_items": ["Time Attack Mode"]
+				}
+			}
 		},
 		{
 			"id": 231,
@@ -229,7 +519,33 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_MysticCave"
+						}
+					},
+					{
+						"rule": "FinishGrade",
+						"args": {
+							"grade": "A"
+						}
+					},
+					{
+						"rule": "FallOff",
+						"args": {
+							"requirement": false
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 232,
@@ -240,7 +556,24 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "MapEncore",
+						"args": {
+							"map_name": "RR_Hydrocity"
+						}
+					},
+					{
+						"rule": "MapMysticMelody",
+						"args": {
+							"map_name": "RR_SUNBEAMPARADISECONTROLS"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 233,
@@ -251,7 +584,13 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "MapMysticMelody",
+				"args": {
+					"map_name": "RR_StormRig"
+				}
+			}
 		},
 		{
 			"id": 234,
@@ -262,7 +601,27 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsBonusRound"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_RustyRig"
+						}
+					},
+					{
+						"rule": "FinishAllPrisons"
+					},
+					{
+						"rule": "GachabomMiser"
+					}
+				]
+			}
 		},
 		{
 			"id": 235,
@@ -273,7 +632,24 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_HardboiledStadium"
+						}
+					},
+					{
+						"rule": "TrackHazard",
+						"args": {
+							"requirement": true
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 236,
@@ -284,7 +660,39 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Eggman"
+						}
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_Metropolis"
+						}
+					},
+					{
+						"rule": "TrackHazard",
+						"args": {
+							"requirement": true
+						}
+					},
+					{
+						"rule": "FinishPlace",
+						"args": {
+							"placement": 1
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 237,
@@ -295,7 +703,30 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_SilvercloudIsland"
+						}
+					},
+					{
+						"rule": "IsFollower",
+						"args": {
+							"follower_name": "Tornado"
+						}
+					},
+					{
+						"rule": "LandmineDunk"
+					},
+					{
+						"rule": "FinishCool"
+					}
+				]
+			}
 		},
 		{
 			"id": 238,
@@ -306,7 +737,27 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_AngelIsland"
+						}
+					},
+					{
+						"rule": "FinishPlaceExact",
+						"args": {
+							"placement": 1
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 245,
@@ -317,7 +768,27 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_AngelIsland"
+						}
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Caterkiller"
+						}
+					},
+					{
+						"rule": "SPBNeuter"
+					}
+				]
+			}
 		},
 		{
 			"id": 246,
@@ -328,7 +799,27 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_Pestilence"
+						}
+					},
+					{
+						"rule": "FallOff",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FinishCool"
+					}
+				]
+			}
 		},
 		{
 			"id": 247,
@@ -339,7 +830,33 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_MarbleGarden"
+						}
+					},
+					{
+						"rule": "FinishPlaceExact",
+						"args": {
+							"placement": 2
+						}
+					},
+					{
+						"rule": "RingsExact",
+						"args": {
+							"count": -20
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 248,
@@ -350,7 +867,27 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_CarnivalNight"
+						}
+					},
+					{
+						"rule": "FinishPlace",
+						"args": {
+							"placement": 1
+						}
+					},
+					{
+						"rule": "ChasedBySPB"
+					}
+				]
+			}
 		},
 		{
 			"id": 249,
@@ -361,7 +898,30 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_CarnivalNight"
+						}
+					},
+					{
+						"rule": "FinishCool"
+					},
+					{
+						"rule": "WetPlayer",
+						"args": {
+							"wet_level": "Strict"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 250,
@@ -372,7 +932,49 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsBonusRound"
+							},
+							{
+								"rule": "IsMap",
+								"args": {
+									"map_name": "RR_TreeRing"
+								}
+							},
+							{
+								"rule": "IsCharacter",
+								"args": {
+									"skin_name": "Cluckoid"
+								}
+							},
+							{
+								"rule": "TrackHazard",
+								"args": {
+									"requirement": false
+								}
+							},
+							{
+								"rule": "FinishAllPrisons"
+							}
+						]
+					},
+					{
+						"rule": "Emblem",
+						"args": {
+							"emblem_id": 1992,
+							"access_map_name": "RR_FungalDimension",
+							"access_items": ["Prison Break Mode"]
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 251,
@@ -383,7 +985,27 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_MegaFlyingBattery"
+						}
+					},
+					{
+						"rule": "FallOff",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FinishCool"
+					}
+				]
+			}
 		},
 		{
 			"id": 252,
@@ -394,7 +1016,27 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_DeathEgg"
+						}
+					},
+					{
+						"rule": "TrackHazard",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FinishCool"
+					}
+				]
+			}
 		},
 		{
 			"id": 253,
@@ -405,7 +1047,27 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_DeathEgg"
+						}
+					},
+					{
+						"rule": "FallOff",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FinishCool"
+					}
+				]
+			}
 		},
 		{
 			"id": 254,
@@ -416,7 +1078,33 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_MegaSandopolis"
+						}
+					},
+					{
+						"rule": "Faulted",
+						"args": {
+							"requirement": true
+						}
+					},
+					{
+						"rule": "FinishPlaceExact",
+						"args": {
+							"placement": 1
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 255,
@@ -427,7 +1115,10 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "AllSuper"
+			}
 		},
 		{
 			"id": 256,
@@ -439,7 +1130,24 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "Has",
+						"args": {
+							"item_name": "SPB Attack Mode"
+						}
+					},
+					{
+						"rule": "TotalMedals",
+						"args": {
+							"count": 777
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 257,
@@ -451,7 +1159,14 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "RoundsPlayed",
+				"args": {
+					"count": 40,
+					"gametype": "Prisons"
+				}
+			}
 		},
 		{
 			"id": 261,
@@ -462,7 +1177,33 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_IsolatedIsland"
+						}
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Espio"
+						}
+					},
+					{
+						"rule": "FinishGrade",
+						"args": {
+							"grade": "A"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 262,
@@ -473,7 +1214,27 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsBonusRound"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_World1Map"
+						}
+					},
+					{
+						"rule": "FinishTime",
+						"args": {
+							"seconds": 24
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 263,
@@ -484,7 +1245,24 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_BigtimeBreakdown"
+						}
+					},
+					{
+						"rule": "TouchSneakerPanel",
+						"args": {
+							"requirement": false
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 264,
@@ -495,7 +1273,24 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Charmy"
+						}
+					},
+					{
+						"rule": "DraftDuration",
+						"args": {
+							"seconds": 12
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 265,
@@ -506,7 +1301,13 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "MapMysticMelody",
+				"args": {
+					"map_name": "RR_SUNBEAMPARADISERINGS"
+				}
+			}
 		},
 		{
 			"id": 266,
@@ -517,7 +1318,15 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "Emblem",
+				"args": {
+					"emblem_id": 392,
+					"access_map_name": "RR_Joypolis",
+					"access_items": ["Time Attack Mode"]
+				}
+			}
 		},
 		{
 			"id": 276,
@@ -528,7 +1337,33 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsBonusRound"
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Motobug"
+						}
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_GemsMuseum"
+						}
+					},
+					{
+						"rule": "FinishAllPrisons"
+					},
+					{
+						"rule": "GachabomMiser"
+					}
+				]
+			}
 		},
 		{
 			"id": 277,
@@ -539,7 +1374,24 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_BlueMountain2"
+						}
+					},
+					{
+						"rule": "TrackHazard",
+						"args": {
+							"requirement": false
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 278,
@@ -550,7 +1402,33 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsBonusRound"
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Flicky"
+						}
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_SEGASaturn"
+						}
+					},
+					{
+						"rule": "FinishTime",
+						"args": {
+							"seconds": 32
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 279,
@@ -561,7 +1439,27 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_GustPlanet"
+						}
+					},
+					{
+						"rule": "Speedometer",
+						"args": {
+							"percent": 400
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 291,
@@ -572,7 +1470,27 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_AqueductCrystal"
+						}
+					},
+					{
+						"rule": "TouchOffroad",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FinishCool"
+					}
+				]
+			}
 		},
 		{
 			"id": 292,
@@ -583,18 +1501,53 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "MapSPBAttack",
+				"args": {
+					"map_name": "RR_ChaosTube"
+				}
+			}
 		},
 		{
 			"id": 293,
 			"name": "Challenge - Follower: Frogger",
 			"label": "Frogger",
-			"description": "SPB ATTACK: Conquer CHAOS CHUTE ZONE",
+			"description": "GRAND PRIX: As Big on WOOD ZONE, break every Prison Egg with Froggy in tow",
 			"condition_set": 293,
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsBonusRound"
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Big"
+						}
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_Wood"
+						}
+					},
+					{
+						"rule": "FinishAllPrisons"
+					},
+					{
+						"rule": "IsFollower",
+						"args": {
+							"follower_name": "Froggy"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 294,
@@ -605,7 +1558,10 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "LandmineDunk"
+			}
 		},
 		{
 			"id": 295,
@@ -616,7 +1572,22 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "MapDestroyObjects",
+						"args": {
+							"map_name": "RR_RobotnikWinter",
+							"objects_label": "ice blocks"
+						}
+					},
+					{
+						"rule": "FinishCool"
+					}
+				]
+			}
 		},
 		{
 			"id": 296,
@@ -627,7 +1598,30 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_TurquoiseHill"
+						}
+					},
+					{
+						"rule": "IsDifficulty",
+						"args": {
+							"difficulty": "Hard"
+						}
+					},
+					{
+						"rule": "FinishCool"
+					}
+				]
+			}
 		},
 		{
 			"id": 297,
@@ -638,7 +1632,30 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Vectorman"
+						}
+					},
+					{
+						"rule": "DraftDuration",
+						"args": {
+							"seconds": 30
+						}
+					},
+					{
+						"rule": "FinishPlaceExact",
+						"args": {
+							"placement": 2
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 298,
@@ -649,7 +1666,27 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_RoastedRuins"
+						}
+					},
+					{
+						"rule": "TouchOffroad",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FinishCool"
+					}
+				]
+			}
 		},
 		{
 			"id": 299,
@@ -660,7 +1697,13 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "MapMysticMelody",
+				"args": {
+					"map_name": "RR_HauntedShip"
+				}
+			}
 		},
 		{
 			"id": 306,
@@ -671,7 +1714,27 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsFollower",
+						"args": {
+							"follower_name": "Chao Egg"
+						}
+					},
+					{
+						"rule": "PodiumCup"
+					},
+					{
+						"rule": "PodiumNoContinues"
+					}
+				]
+			}
 		},
 		{
 			"id": 307,
@@ -682,7 +1745,22 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_BARRIER",
+							"grade": "A"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 308,
@@ -693,7 +1771,15 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "Emblem",
+				"args": {
+					"emblem_id": 3,
+					"access_map_name": "RR_EMERALDCOAST",
+					"access_items": []
+				}
+			}
 		},
 		{
 			"id": 309,
@@ -704,7 +1790,34 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_SpeedHighway"
+						}
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Sonic"
+						}
+					},
+					{
+						"rule": "TrackHazard",
+						"args": {
+							"requirement": false,
+							"race_lap": -2
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 310,
@@ -715,7 +1828,30 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "MetalSonic"
+						}
+					},
+					{
+						"rule": "DraftDuration",
+						"args": {
+							"seconds": 30
+						}
+					},
+					{
+						"rule": "RingDebt",
+						"args": {
+							"requirement": false
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 311,
@@ -726,7 +1862,13 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "TotalTumbleTime",
+				"args": {
+					"seconds": 60
+				}
+			}
 		},
 		{
 			"id": 312,
@@ -737,7 +1879,24 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsSealedStar"
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Tikal"
+						}
+					},
+					{
+						"rule": "SmashUFO"
+					}
+				]
+			}
 		},
 		{
 			"id": 313,
@@ -748,7 +1907,33 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_HotShelter"
+						}
+					},
+					{
+						"rule": "TrackHazard",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FinishPlaceExact",
+						"args": {
+							"placement": 1
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 314,
@@ -760,7 +1945,50 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "IsMap",
+								"args": {
+									"map_name": "RR_HotShelter"
+								}
+							},
+							{
+								"rule": "IsDifficulty",
+								"args": {
+									"difficulty": "Master"
+								}
+							},
+							{
+								"rule": "Faulted",
+								"args": {
+									"requirement": true
+								}
+							},
+							{
+								"rule": "FinishPlaceExact",
+								"args": {
+									"placement": 1
+								}
+							}
+						]
+					},
+					{
+						"rule": "TotalMedals",
+						"args": {
+							"count": 250
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 321,
@@ -771,7 +1999,36 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsBonusRound"
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Sonic"
+						}
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_HeroChaoGarden"
+						}
+					},
+					{
+						"rule": "FinishAllPrisons"
+					},
+					{
+						"rule": "IsFollower",
+						"args": {
+							"follower_name": "Chao"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 322,
@@ -782,7 +2039,36 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsBonusRound"
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Shadow"
+						}
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_DarkChaoGarden"
+						}
+					},
+					{
+						"rule": "FinishAllPrisons"
+					},
+					{
+						"rule": "IsFollower",
+						"args": {
+							"follower_name": "Chao"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 323,
@@ -793,7 +2079,27 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_CityEscape"
+						}
+					},
+					{
+						"rule": "FinishPlaceExact",
+						"args": {
+							"placement": 1
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 324,
@@ -804,7 +2110,15 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "Emblem",
+				"args": {
+					"emblem_id": 2,
+					"access_map_name": "RR_CityEscape",
+					"access_items": []
+				}
+			}
 		},
 		{
 			"id": 325,
@@ -815,7 +2129,10 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "TripwireHyuu"
+			}
 		},
 		{
 			"id": 326,
@@ -826,7 +2143,36 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_DarkvileCastle1"
+						}
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Rouge"
+						}
+					},
+					{
+						"rule": "Faulted",
+						"args": {
+							"requirement": true
+						}
+					},
+					{
+						"rule": "FinishPlaceExact",
+						"args": {
+							"placement": 1
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 327,
@@ -837,7 +2183,21 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsSealedStar"
+					},
+					{
+						"rule": "SmashUFO"
+					},
+					{
+						"rule": "Survive"
+					}
+				]
+			}
 		},
 		{
 			"id": 328,
@@ -848,7 +2208,30 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsBonusRound"
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Knuckles"
+						}
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_MeteorHerd"
+						}
+					},
+					{
+						"rule": "FinishAllPrisons"
+					}
+				]
+			}
 		},
 		{
 			"id": 329,
@@ -859,7 +2242,15 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "Emblem",
+				"args": {
+					"emblem_id": 5,
+					"access_map_name": "RR_LostColony",
+					"access_items": []
+				}
+			}
 		},
 		{
 			"id": 336,
@@ -870,7 +2261,27 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Cream"
+						}
+					},
+					{
+						"rule": "PodiumCup"
+					},
+					{
+						"rule": "PodiumNoContinues"
+					}
+				]
+			}
 		},
 		{
 			"id": 337,
@@ -881,7 +2292,15 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "Emblem",
+				"args": {
+					"emblem_id": 1883,
+					"access_map_name": "RR_PowerPlant",
+					"access_items": ["Prison Break Mode"]
+				}
+			}
 		},
 		{
 			"id": 338,
@@ -892,7 +2311,27 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_WaterPalace"
+						}
+					},
+					{
+						"rule": "TrackHazard",
+						"args": {
+							"requirement": true
+						}
+					},
+					{
+						"rule": "FinishPerfect"
+					}
+				]
+			}
 		},
 		{
 			"id": 339,
@@ -903,18 +2342,34 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "Emblem",
+				"args": {
+					"emblem_id": 1222,
+					"access_map_name": "RR_WaterPalace",
+					"access_items": ["Time Attack Mode"]
+				}
+			}
 		},
 		{
 			"id": 340,
 			"name": "Challenge - Follower: Hermit Crab",
 			"label": "Hermit Crab",
-			"description": "The Brakes Tutorial: Find a secret - OR beat the game 4 times",
+			"description": "The Brakes Tutorial: Find a secret",
 			"condition_set": 340,
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "Emblem",
+				"args": {
+					"emblem_id": 4,
+					"access_map_name": "RR_SUNBEAMPARADISEBRAKES",
+					"access_items": []
+				}
+			}
 		},
 		{
 			"id": 351,
@@ -925,7 +2380,13 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "MapMysticMelody",
+				"args": {
+					"map_name": "RR_PressGarden"
+				}
+			}
 		},
 		{
 			"id": 352,
@@ -936,7 +2397,15 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "Emblem",
+				"args": {
+					"emblem_id": 2122,
+					"access_map_name": "RR_MEGAMARBLE",
+					"access_items": ["Prison Break Mode"]
+				}
+			}
 		},
 		{
 			"id": 353,
@@ -947,7 +2416,36 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_AdventAngel"
+						}
+					},
+					{
+						"rule": "RingDebt",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FinishCool"
+					},
+					{
+						"rule": "RingsExact",
+						"args": {
+							"count": 20
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 354,
@@ -958,7 +2456,13 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "MapSPBAttack",
+				"args": {
+					"map_name": "RR_ChemicalFacility"
+				}
+			}
 		},
 		{
 			"id": 355,
@@ -969,7 +2473,30 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_VermilionVessel"
+						}
+					},
+					{
+						"rule": "TrackHazard",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FinishCool"
+					}
+				]
+			}
 		},
 		{
 			"id": 356,
@@ -980,7 +2507,27 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_HydroPlant"
+						}
+					},
+					{
+						"rule": "FinishAllPrisons"
+					},
+					{
+						"rule": "WetPlayer",
+						"args": {
+							"wet_level": "Strict"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 357,
@@ -991,7 +2538,33 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_KodachromeVoid"
+						}
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "BillyH"
+						}
+					},
+					{
+						"rule": "FinishGrade",
+						"args": {
+							"grade": "A"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 366,
@@ -1002,7 +2575,27 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_RumbleRidge"
+						}
+					},
+					{
+						"rule": "IsGear",
+						"args": {
+							"gear": 3
+						}
+					},
+					{
+						"rule": "FinishPerfect"
+					}
+				]
+			}
 		},
 		{
 			"id": 367,
@@ -1013,7 +2606,28 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsDifficulty",
+						"args": {
+							"difficulty": "Hard"
+						}
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_RECYCLE_B",
+							"grade": "A"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 368,
@@ -1024,7 +2638,21 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_RECYCLE_A"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 369,
@@ -1035,7 +2663,39 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_CrimsonCore"
+						}
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "MetalKnuckles"
+						}
+					},
+					{
+						"rule": "FallOff",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FinishGrade",
+						"args": {
+							"grade": "A"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 370,
@@ -1046,7 +2706,33 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_IceParadise"
+						}
+					},
+					{
+						"rule": "IsDifficulty",
+						"args": {
+							"difficulty": "Hard"
+						}
+					},
+					{
+						"rule": "FinishGrade",
+						"args": {
+							"grade": "A"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 371,
@@ -1057,7 +2743,36 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_GravtechDimension"
+						}
+					},
+					{
+						"rule": "TrackHazard",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FallOff",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FinishPlaceExact",
+						"args": {
+							"placement": 1
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 381,
@@ -1068,7 +2783,56 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_SRB2FROZENNIGHT"
+						}
+					},
+					{
+						"rule": "IsDifficulty",
+						"args": {
+							"difficulty": "Hard"
+						}
+					},
+					{
+						"rule": "FinishGrade",
+						"args": {
+							"grade": "A"
+						}
+					},
+					{
+						"rule": "Or",
+						"children": [
+							{
+								"rule": "IsEngineClass",
+								"args": {
+									"engine_class": "C"
+								}
+							},
+							{
+								"rule": "IsEngineClass",
+								"args": {
+									"engine_class": "F"
+								}
+							},
+							{
+								"rule": "IsEngineClass",
+								"args": {
+									"engine_class": "I"
+								}
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": 382,
@@ -1079,7 +2843,13 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "MapMysticMelody",
+				"args": {
+					"map_name": "RR_TechnologyTundra"
+				}
+			}
 		},
 		{
 			"id": 383,
@@ -1090,7 +2860,36 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_MegaLavaReef"
+						}
+					},
+					{
+						"rule": "RingDebt",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FinishCool"
+					},
+					{
+						"rule": "RingsExact",
+						"args": {
+							"count": 20
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 384,
@@ -1101,7 +2900,25 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_MEGA",
+							"trophy": "Gold"
+						}
+					},
+					{
+						"rule": "PodiumNoContinues"
+					}
+				]
+			}
 		},
 		{
 			"id": 385,
@@ -1112,7 +2929,21 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_ThunderPiston"
+						}
+					},
+					{
+						"rule": "HitDrafterLookback"
+					}
+				]
+			}
 		},
 		{
 			"id": 396,
@@ -1123,7 +2954,33 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsBonusRound"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_SRB2MeadowMatch"
+						}
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Bomb"
+						}
+					},
+					{
+						"rule": "FinishAllPrisons"
+					},
+					{
+						"rule": "GachabomMiser"
+					}
+				]
+			}
 		},
 		{
 			"id": 397,
@@ -1134,7 +2991,36 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Eggman"
+						}
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_EGG"
+						}
+					},
+					{
+						"rule": "IsFollower",
+						"args": {
+							"follower_name": "Has Bean"
+						}
+					},
+					{
+						"rule": "PodiumNoContinues"
+					}
+				]
+			}
 		},
 		{
 			"id": 398,
@@ -1145,7 +3031,30 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_VirtualHighway"
+						}
+					},
+					{
+						"rule": "RingDebt",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FinishPlaceExact",
+						"args": {
+							"placement": 1
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 399,
@@ -1156,7 +3065,36 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_NovaShore"
+						}
+					},
+					{
+						"rule": "TrackHazard",
+						"args": {
+							"requirement": true
+						}
+					},
+					{
+						"rule": "FallOff",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FinishGrade",
+						"args": {
+							"grade": "A"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 400,
@@ -1167,7 +3105,36 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_BronzeLake"
+						}
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Redz"
+						}
+					},
+					{
+						"rule": "TrackHazard",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FinishPlaceExact",
+						"args": {
+							"placement": 1
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 401,
@@ -1178,7 +3145,24 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Flicky"
+						}
+					},
+					{
+						"rule": "MakeRetire",
+						"args": {
+							"skin_name": "Sonic"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 402,
@@ -1190,7 +3174,13 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "MapMysticMelody",
+				"args": {
+					"map_name": "RR_NovaShore"
+				}
+			}
 		},
 		{
 			"id": 403,
@@ -1202,7 +3192,21 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_AdventureExample"
+						}
+					},
+					{
+						"rule": "Survive"
+					}
+				]
+			}
 		},
 		{
 			"id": 411,
@@ -1213,7 +3217,10 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "HitMidair"
+			}
 		},
 		{
 			"id": 412,
@@ -1224,7 +3231,30 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_ScarletGardens"
+						}
+					},
+					{
+						"rule": "FinishCool"
+					},
+					{
+						"rule": "RingsExact",
+						"args": {
+							"count": 20
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 413,
@@ -1235,7 +3265,30 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_DiamondDust"
+						}
+					},
+					{
+						"rule": "FinishCool"
+					},
+					{
+						"rule": "RingsExact",
+						"args": {
+							"count": 20
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 414,
@@ -1246,7 +3299,30 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_RegalRuin"
+						}
+					},
+					{
+						"rule": "FinishCool"
+					},
+					{
+						"rule": "RingsExact",
+						"args": {
+							"count": 20
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 415,
@@ -1257,7 +3333,21 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "NoContest"
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Cluckoid"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 416,
@@ -1268,7 +3358,21 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_MegaAquaLake"
+						}
+					},
+					{
+						"rule": "FinishPerfect"
+					}
+				]
+			}
 		},
 		{
 			"id": 417,
@@ -1279,7 +3383,28 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_SubZeroPeak"
+						}
+					},
+					{
+						"rule": "TrackHazard",
+						"args": {
+							"requirement": true,
+							"race_lap": 1
+						}
+					},
+					{
+						"rule": "FinishCool"
+					}
+				]
+			}
 		},
 		{
 			"id": 418,
@@ -1290,7 +3415,22 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_FLASH",
+							"trophy": "Gold"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 419,
@@ -1301,7 +3441,24 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_EndlessMine"
+						}
+					},
+					{
+						"rule": "MakeRetire",
+						"args": {
+							"skin_name": "Cluckoid"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 420,
@@ -1312,7 +3469,33 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_DarkvileCastle2"
+						}
+					},
+					{
+						"rule": "FallOff",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FinishGrade",
+						"args": {
+							"grade": "A"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 426,
@@ -1324,7 +3507,24 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Arle"
+						}
+					},
+					{
+						"rule": "MakeRetire",
+						"args": {
+							"skin_name": "Eggman"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 427,
@@ -1336,7 +3536,21 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Arle"
+						}
+					},
+					{
+						"rule": "GiantRacerShrunkenOrbi"
+					}
+				]
+			}
 		},
 		{
 			"id": 428,
@@ -1348,7 +3562,30 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsBonusRound"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_CrystalIsland"
+						}
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Ecco"
+						}
+					},
+					{
+						"rule": "FinishAllPrisons"
+					}
+				]
+			}
 		},
 		{
 			"id": 429,
@@ -1360,7 +3597,13 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "MapMysticMelody",
+				"args": {
+					"map_name": "RR_AzureAxiom"
+				}
+			}
 		},
 		{
 			"id": 430,
@@ -1372,7 +3615,13 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "AllEmeralds",
+				"args": {
+					"difficulty": "Master"
+				}
+			}
 		},
 		{
 			"id": 431,
@@ -1384,7 +3633,14 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "UnlockPercent",
+				"args": {
+					"group": "Guest Drivers",
+					"percent": 100
+				}
+			}
 		},
 		{
 			"id": 432,
@@ -1396,7 +3652,27 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_HanagumiHall"
+						}
+					},
+					{
+						"rule": "RingDebt",
+						"args": {
+							"requirement": false
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 433,
@@ -1408,7 +3684,28 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Gutbuster"
+						}
+					},
+					{
+						"rule": "PodiumCup",
+						"args": {
+							"cup_name": "RR_SPRING",
+							"grade": "A"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 434,
@@ -1420,61 +3717,157 @@
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_MirageSaloon"
+						}
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Aiai"
+						}
+					},
+					{
+						"rule": "TrackHazard",
+						"args": {
+							"requirement": true
+						}
+					},
+					{
+						"rule": "FinishPlaceExact",
+						"args": {
+							"placement": 1
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 435,
 			"name": "Challenge - Follower: Mag",
 			"label": "Mag",
+			"description": "Play a melody for the ancient shrine in Las Vegas - OR enter the name of a famous Hunter",
 			"condition_set": 435,
 			"big_tile": true,
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "MapMysticMelody",
+				"args": {
+					"map_name": "RR_LasVegas"
+				}
+			}
 		},
 		{
 			"id": 436,
 			"name": "Challenge - Follower: Bacura",
 			"label": "Bacura",
+			"description": "TIME ATTACK: Get the Gold medal for MEDIA STUDIO",
 			"condition_set": 436,
 			"big_tile": true,
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "Emblem",
+				"args": {
+					"emblem_id": 1782,
+					"access_map_name": "RR_MEDIASTUDIO",
+					"access_items": ["Prison Break Mode"]
+				}
+			}
 		},
 		{
 			"id": 437,
 			"name": "Challenge - Follower: Cacodemon",
 			"label": "Cacodemon",
+			"description": "TIME ATTACK: Get the Gold medal for DEAD SIMPLE - OR enter a 30-year-old obscure password",
 			"condition_set": 437,
 			"big_tile": true,
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "Emblem",
+				"args": {
+					"emblem_id": 1912,
+					"access_map_name": "RR_DEADSIMPLE",
+					"access_items": ["Prison Break Mode"]
+				}
+			}
 		},
 		{
 			"id": 438,
 			"name": "Challenge - Follower: Shade Core",
 			"label": "Shade Core",
+			"description": "GRAND PRIX: On Aqua Tunnel as Carol, finish in 1st",
 			"condition_set": 438,
 			"big_tile": true,
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_AquaTunnel"
+						}
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Carol"
+						}
+					},
+					{
+						"rule": "FinishPlaceExact",
+						"args": {
+							"placement": 1
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 439,
 			"name": "Challenge - Follower: Ancient Gear",
 			"label": "Ancient Gear",
+			"description": "Collect all Ancient Gears on the Playground Tutorial",
 			"condition_set": 439,
 			"tags": [
 				"Challenges",
 				"Followers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "AllAncientGears"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_SunbeamParadisePlayground"
+						}
+					}
+				]
+			}
 		}
 	],
 	"items": [

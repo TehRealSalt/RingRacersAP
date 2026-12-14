@@ -4,7 +4,12 @@
 			"id": 800,
 			"name": "Challenge - Prison Egg CD #1",
 			"label": "Prison Egg CD #1",
-			"cd_count": 1,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 1
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -13,7 +18,12 @@
 			"id": 801,
 			"name": "Challenge - Prison Egg CD #2",
 			"label": "Prison Egg CD #2",
-			"cd_count": 2,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 2
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -22,7 +32,12 @@
 			"id": 802,
 			"name": "Challenge - Prison Egg CD #3",
 			"label": "Prison Egg CD #3",
-			"cd_count": 3,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 3
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -31,7 +46,12 @@
 			"id": 803,
 			"name": "Challenge - Prison Egg CD #4",
 			"label": "Prison Egg CD #4",
-			"cd_count": 4,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 4
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -40,7 +60,12 @@
 			"id": 804,
 			"name": "Challenge - Prison Egg CD #5",
 			"label": "Prison Egg CD #5",
-			"cd_count": 5,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 5
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -49,7 +74,12 @@
 			"id": 805,
 			"name": "Challenge - Prison Egg CD #6",
 			"label": "Prison Egg CD #6",
-			"cd_count": 6,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 6
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -58,7 +88,12 @@
 			"id": 806,
 			"name": "Challenge - Prison Egg CD #7",
 			"label": "Prison Egg CD #7",
-			"cd_count": 7,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 7
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -67,7 +102,12 @@
 			"id": 807,
 			"name": "Challenge - Prison Egg CD #8",
 			"label": "Prison Egg CD #8",
-			"cd_count": 8,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 8
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -76,7 +116,12 @@
 			"id": 808,
 			"name": "Challenge - Prison Egg CD #9",
 			"label": "Prison Egg CD #9",
-			"cd_count": 9,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 9
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -85,7 +130,12 @@
 			"id": 809,
 			"name": "Challenge - Prison Egg CD #10",
 			"label": "Prison Egg CD #10",
-			"cd_count": 10,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 10
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -94,7 +144,12 @@
 			"id": 810,
 			"name": "Challenge - Prison Egg CD #11",
 			"label": "Prison Egg CD #11",
-			"cd_count": 11,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 11
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -103,7 +158,12 @@
 			"id": 811,
 			"name": "Challenge - Prison Egg CD #12",
 			"label": "Prison Egg CD #12",
-			"cd_count": 12,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 12
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -112,7 +172,12 @@
 			"id": 812,
 			"name": "Challenge - Prison Egg CD #13",
 			"label": "Prison Egg CD #13",
-			"cd_count": 13,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 13
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -121,7 +186,12 @@
 			"id": 813,
 			"name": "Challenge - Prison Egg CD #14",
 			"label": "Prison Egg CD #14",
-			"cd_count": 14,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 14
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -130,7 +200,12 @@
 			"id": 814,
 			"name": "Challenge - Prison Egg CD #15",
 			"label": "Prison Egg CD #15",
-			"cd_count": 15,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 15
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -139,7 +214,12 @@
 			"id": 815,
 			"name": "Challenge - Prison Egg CD #16",
 			"label": "Prison Egg CD #16",
-			"cd_count": 16,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 16
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -148,7 +228,12 @@
 			"id": 816,
 			"name": "Challenge - Prison Egg CD #17",
 			"label": "Prison Egg CD #17",
-			"cd_count": 17,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 17
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -157,7 +242,12 @@
 			"id": 817,
 			"name": "Challenge - Prison Egg CD #18",
 			"label": "Prison Egg CD #18",
-			"cd_count": 18,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 18
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -166,7 +256,12 @@
 			"id": 818,
 			"name": "Challenge - Prison Egg CD #19",
 			"label": "Prison Egg CD #19",
-			"cd_count": 19,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 19
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -175,7 +270,12 @@
 			"id": 819,
 			"name": "Challenge - Prison Egg CD #20",
 			"label": "Prison Egg CD #20",
-			"cd_count": 20,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 20
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -184,7 +284,12 @@
 			"id": 820,
 			"name": "Challenge - Prison Egg CD #21",
 			"label": "Prison Egg CD #21",
-			"cd_count": 21,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 21
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -193,7 +298,12 @@
 			"id": 821,
 			"name": "Challenge - Prison Egg CD #22",
 			"label": "Prison Egg CD #22",
-			"cd_count": 22,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 22
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -202,7 +312,12 @@
 			"id": 822,
 			"name": "Challenge - Prison Egg CD #23",
 			"label": "Prison Egg CD #23",
-			"cd_count": 23,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 23
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -211,7 +326,12 @@
 			"id": 823,
 			"name": "Challenge - Prison Egg CD #24",
 			"label": "Prison Egg CD #24",
-			"cd_count": 24,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 24
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -220,7 +340,12 @@
 			"id": 824,
 			"name": "Challenge - Prison Egg CD #25",
 			"label": "Prison Egg CD #25",
-			"cd_count": 25,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 25
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -229,7 +354,12 @@
 			"id": 825,
 			"name": "Challenge - Prison Egg CD #26",
 			"label": "Prison Egg CD #26",
-			"cd_count": 26,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 26
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -238,7 +368,12 @@
 			"id": 826,
 			"name": "Challenge - Prison Egg CD #27",
 			"label": "Prison Egg CD #27",
-			"cd_count": 27,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 27
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -247,7 +382,12 @@
 			"id": 827,
 			"name": "Challenge - Prison Egg CD #28",
 			"label": "Prison Egg CD #28",
-			"cd_count": 28,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 28
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -256,7 +396,12 @@
 			"id": 828,
 			"name": "Challenge - Prison Egg CD #29",
 			"label": "Prison Egg CD #29",
-			"cd_count": 29,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 29
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -265,7 +410,12 @@
 			"id": 829,
 			"name": "Challenge - Prison Egg CD #30",
 			"label": "Prison Egg CD #30",
-			"cd_count": 30,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 30
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -274,7 +424,12 @@
 			"id": 830,
 			"name": "Challenge - Prison Egg CD #31",
 			"label": "Prison Egg CD #31",
-			"cd_count": 31,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 31
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -283,7 +438,12 @@
 			"id": 831,
 			"name": "Challenge - Prison Egg CD #32",
 			"label": "Prison Egg CD #32",
-			"cd_count": 32,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 32
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -292,7 +452,12 @@
 			"id": 832,
 			"name": "Challenge - Prison Egg CD #33",
 			"label": "Prison Egg CD #33",
-			"cd_count": 33,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 33
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -301,7 +466,12 @@
 			"id": 833,
 			"name": "Challenge - Prison Egg CD #34",
 			"label": "Prison Egg CD #34",
-			"cd_count": 34,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 34
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -310,7 +480,12 @@
 			"id": 834,
 			"name": "Challenge - Prison Egg CD #35",
 			"label": "Prison Egg CD #35",
-			"cd_count": 35,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 35
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -319,7 +494,12 @@
 			"id": 835,
 			"name": "Challenge - Prison Egg CD #36",
 			"label": "Prison Egg CD #36",
-			"cd_count": 36,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 36
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -328,7 +508,12 @@
 			"id": 836,
 			"name": "Challenge - Prison Egg CD #37",
 			"label": "Prison Egg CD #37",
-			"cd_count": 37,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 37
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -337,7 +522,12 @@
 			"id": 837,
 			"name": "Challenge - Prison Egg CD #38",
 			"label": "Prison Egg CD #38",
-			"cd_count": 38,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 38
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -346,7 +536,12 @@
 			"id": 838,
 			"name": "Challenge - Prison Egg CD #39",
 			"label": "Prison Egg CD #39",
-			"cd_count": 39,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 39
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -355,7 +550,12 @@
 			"id": 839,
 			"name": "Challenge - Prison Egg CD #40",
 			"label": "Prison Egg CD #40",
-			"cd_count": 40,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 40
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -364,7 +564,12 @@
 			"id": 840,
 			"name": "Challenge - Prison Egg CD #41",
 			"label": "Prison Egg CD #41",
-			"cd_count": 41,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 41
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -373,7 +578,12 @@
 			"id": 841,
 			"name": "Challenge - Prison Egg CD #42",
 			"label": "Prison Egg CD #42",
-			"cd_count": 42,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 42
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -382,7 +592,12 @@
 			"id": 842,
 			"name": "Challenge - Prison Egg CD #43",
 			"label": "Prison Egg CD #43",
-			"cd_count": 43,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 43
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -391,7 +606,12 @@
 			"id": 843,
 			"name": "Challenge - Prison Egg CD #44",
 			"label": "Prison Egg CD #44",
-			"cd_count": 44,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 44
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -400,7 +620,12 @@
 			"id": 844,
 			"name": "Challenge - Prison Egg CD #45",
 			"label": "Prison Egg CD #45",
-			"cd_count": 45,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 45
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -409,7 +634,12 @@
 			"id": 845,
 			"name": "Challenge - Prison Egg CD #46",
 			"label": "Prison Egg CD #46",
-			"cd_count": 46,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 46
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -418,7 +648,12 @@
 			"id": 846,
 			"name": "Challenge - Prison Egg CD #47",
 			"label": "Prison Egg CD #47",
-			"cd_count": 47,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 47
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -427,7 +662,12 @@
 			"id": 847,
 			"name": "Challenge - Prison Egg CD #48",
 			"label": "Prison Egg CD #48",
-			"cd_count": 48,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 48
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -436,7 +676,12 @@
 			"id": 848,
 			"name": "Challenge - Prison Egg CD #49",
 			"label": "Prison Egg CD #49",
-			"cd_count": 49,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 49
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -445,7 +690,12 @@
 			"id": 849,
 			"name": "Challenge - Prison Egg CD #50",
 			"label": "Prison Egg CD #50",
-			"cd_count": 50,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 50
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -454,7 +704,12 @@
 			"id": 850,
 			"name": "Challenge - Prison Egg CD #51",
 			"label": "Prison Egg CD #51",
-			"cd_count": 51,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 51
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -463,7 +718,12 @@
 			"id": 851,
 			"name": "Challenge - Prison Egg CD #52",
 			"label": "Prison Egg CD #52",
-			"cd_count": 52,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 52
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -475,13 +735,38 @@
 			"condition_set": 852,
 			"tags": [
 				"Challenges"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsTimeAttack"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_POPCORNWORKSHOP"
+						}
+					},
+					{
+						"rule": "FinishTime",
+						"args": {
+							"seconds": 98
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 853,
 			"name": "Challenge - Prison Egg CD #53",
 			"label": "Prison Egg CD #53",
-			"cd_count": 53,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 53
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -490,7 +775,12 @@
 			"id": 900,
 			"name": "Challenge - Prison Egg CD #54",
 			"label": "Prison Egg CD #54",
-			"cd_count": 54,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 54
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -499,7 +789,12 @@
 			"id": 901,
 			"name": "Challenge - Prison Egg CD #55",
 			"label": "Prison Egg CD #55",
-			"cd_count": 55,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 55
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -508,7 +803,12 @@
 			"id": 902,
 			"name": "Challenge - Prison Egg CD #56",
 			"label": "Prison Egg CD #56",
-			"cd_count": 56,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 56
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -517,7 +817,12 @@
 			"id": 903,
 			"name": "Challenge - Prison Egg CD #57",
 			"label": "Prison Egg CD #57",
-			"cd_count": 57,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 57
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -526,7 +831,12 @@
 			"id": 904,
 			"name": "Challenge - Prison Egg CD #58",
 			"label": "Prison Egg CD #58",
-			"cd_count": 58,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 58
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -535,7 +845,12 @@
 			"id": 905,
 			"name": "Challenge - Prison Egg CD #59",
 			"label": "Prison Egg CD #59",
-			"cd_count": 59,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 59
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -544,7 +859,12 @@
 			"id": 906,
 			"name": "Challenge - Prison Egg CD #60",
 			"label": "Prison Egg CD #60",
-			"cd_count": 60,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 60
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]
@@ -553,7 +873,12 @@
 			"id": 907,
 			"name": "Challenge - Prison Egg CD #61",
 			"label": "Prison Egg CD #61",
-			"cd_count": 61,
+			"logic": {
+				"rule": "HasPrisonEggCD",
+				"args": {
+					"count": 61
+				}
+			},
 			"tags": [
 				"CD Milestones"
 			]

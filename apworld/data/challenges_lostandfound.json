@@ -10,7 +10,22 @@
 			"tags": [
 				"Challenges",
 				"Maps"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "UnlockPercent",
+						"args": {
+							"percent": 100,
+							"group": "Maps"
+						}
+					},
+					{
+						"rule": "Addon"
+					}
+				]
+			}
 		},
 		{
 			"id": 761,
@@ -22,7 +37,24 @@
 			"tags": [
 				"Challenges",
 				"Maps"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_HIDDENPALACE"
+						}
+					},
+					{
+						"rule": "FinishCool"
+					}
+				]
+			}
 		},
 		{
 			"id": 762,
@@ -34,7 +66,10 @@
 			"tags": [
 				"Challenges",
 				"Maps"
-			]
+			],
+			"logic": {
+				"rule": "TutorialSkip"
+			}
 		},
 		{
 			"id": 763,
@@ -46,7 +81,24 @@
 			"tags": [
 				"Challenges",
 				"Maps"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_ROUTE1980"
+						}
+					},
+					{
+						"rule": "FinishCool"
+					}
+				]
+			}
 		},
 		{
 			"id": 764,
@@ -58,7 +110,10 @@
 			"tags": [
 				"Challenges",
 				"Maps"
-			]
+			],
+			"logic": {
+				"rule": "TutorialSkip"
+			}
 		}
 	],
 	"items": [
@@ -70,7 +125,8 @@
 			"map": "RR_TestRun",
 			"class": "progression_deprioritized_skip_balancing",
 			"tags": [
-				"Maps"
+				"Maps",
+				"Individual Maps"
 			]
 		},
 		{
@@ -81,7 +137,8 @@
 			"map": "RR_HiddenPalace",
 			"class": "progression",
 			"tags": [
-				"Maps"
+				"Maps",
+				"Individual Maps"
 			]
 		},
 		{
@@ -92,7 +149,8 @@
 			"map": "RR_TestTrack",
 			"class": "progression",
 			"tags": [
-				"Maps"
+				"Maps",
+				"Individual Maps"
 			]
 		},
 		{
@@ -103,7 +161,8 @@
 			"map": "RR_Route1980",
 			"class": "progression",
 			"tags": [
-				"Maps"
+				"Maps",
+				"Individual Maps"
 			]
 		},
 		{
@@ -114,7 +173,8 @@
 			"map": "RR_DuelBuster",
 			"class": "progression",
 			"tags": [
-				"Maps"
+				"Maps",
+				"Individual Maps"
 			]
 		}
 	]

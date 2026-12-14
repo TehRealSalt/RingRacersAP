@@ -6,6 +6,8 @@ from BaseClasses import ItemClassification, Location
 
 from . import items, rules, jsondata
 
+from rule_builder.rules import (Rule, Has, HasAll)
+
 if TYPE_CHECKING:
     from .world import RingRacersWorld
 
@@ -122,7 +124,7 @@ def create_events(world: RingRacersWorld) -> None:
 
                 map_region.add_event(
                     event_name, "!Medal",
-                    rule=rules.HaveTimeAttack(),
+                    rule=Has("Time Attack Mode"),
                     location_type=RingRacersLocation, item_type=items.RingRacersItem
                 )
 
@@ -134,7 +136,7 @@ def create_events(world: RingRacersWorld) -> None:
 
                 map_region.add_event(
                     event_name, "!Medal",
-                    rule=rules.HaveSPBAttack(),
+                    rule=HasAll("Time Attack Mode", "SPB Attack Mode"),
                     location_type=RingRacersLocation, item_type=items.RingRacersItem
                 )
 
@@ -146,7 +148,7 @@ def create_events(world: RingRacersWorld) -> None:
 
                 map_region.add_event(
                     event_name, "!Medal",
-                    rule=rules.HavePrisonBreak(),
+                    rule=Has("Prison Break Mode"),
                     location_type=RingRacersLocation, item_type=items.RingRacersItem
                 )
 

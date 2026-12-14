@@ -1,19 +1,19 @@
 {
-  "files": [
-    "cups.json",
-    "maps_race.json",
-    "maps_battle.json",
-    "maps_special.json",
-    "maps_tutorial.json",
-    "starting_drivers.json",
-    "challenges_drivers.json",
-    "challenges_followers.json",
-    "challenges_cups.json",
-    "challenges_extras.json",
-    "challenges_tutorial.json",
-    "challenges_lostandfound.json",
-    "challenges_altmusic.json",
-    "spray_cans.json",
-    "filler.json"
-  ]
+	"files": [
+		"cups.json",
+		"maps_race.json",
+		"maps_battle.json",
+		"maps_special.json",
+		"maps_tutorial.json",
+		"starting_drivers.json",
+		"challenges_drivers.json",
+		"challenges_followers.json",
+		"challenges_cups.json",
+		"challenges_extras.json",
+		"challenges_tutorial.json",
+		"challenges_lostandfound.json",
+		"challenges_altmusic.json",
+		"spray_cans.json",
+		"filler.json"
+	]
 }

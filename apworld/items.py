@@ -188,7 +188,7 @@ def create_all_items(world: RingRacersWorld) -> None:
     #
     # Add some more generic items
     #
-    for map_name in world.item_name_groups["Maps"]:
+    for map_name in world.item_name_groups["Individual Maps"]:
         map_item = world.create_item(map_name)
         if map_item.classification & ItemClassification.progression:
             item_pool.append(map_item)
@@ -199,8 +199,8 @@ def create_all_items(world: RingRacersWorld) -> None:
     item_pool.append(world.create_item("Special Mode"))
     item_pool.append(world.create_item("Encore Mode"))
 
-    for _ in world.progressive_item_mapping["Progressive Attack Mode"]:
-        item_pool.append(world.create_item("Progressive Attack Mode"))
+    for _ in world.progressive_item_mapping["Progressive Time Attack"]:
+        item_pool.append(world.create_item("Progressive Time Attack"))
 
     for _ in world.progressive_item_mapping["Progressive Difficulty"]:
         item_pool.append(world.create_item("Progressive Difficulty"))

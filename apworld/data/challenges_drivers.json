@@ -10,7 +10,39 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_MONKEYMALL"
+						}
+					},
+					{
+						"rule": "IsDifficulty",
+						"args": {
+							"difficulty": "Hard"
+						}
+					},
+					{
+						"rule": "FallOff",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FinishGrade",
+						"args": {
+							"grade": "A"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 2,
@@ -22,7 +54,27 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_OPERATORSOVERSPACE"
+						}
+					},
+					{
+						"rule": "FinishPlaceExact",
+						"args": {
+							"placement": 1
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 3,
@@ -34,7 +86,13 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "MapMysticMelody",
+				"args": {
+					"map_name": "RR_MELTYMANOR"
+				}
+			}
 		},
 		{
 			"id": 4,
@@ -46,7 +104,41 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "IsMap",
+								"args": {
+									"map_name": "RR_765STADIUM"
+								}
+							},
+							{
+								"rule": "IsCharacter",
+								"args": {
+									"skin_name": "Honey"
+								}
+							},
+							{
+								"rule": "FinishPerfect"
+							}
+						]
+					},
+					{
+						"rule": "MapMysticMelody",
+						"args": {
+							"map_name": "RR_765STADIUM"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 5,
@@ -57,7 +149,26 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "Emblem",
+						"args": {
+							"emblem_id": 433,
+							"access_map_name": "rr_subzeropeak",
+							"access_items": ["Time Attack Mode"]
+						}
+					},
+					{
+						"rule": "CharacterWins",
+						"args": {
+							"skin_name": "Bean"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 6,
@@ -68,7 +179,26 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "Emblem",
+						"args": {
+							"emblem_id": 1293,
+							"access_map_name": "rr_vermilionvessel",
+							"access_items": ["Time Attack Mode"]
+						}
+					},
+					{
+						"rule": "CharacterWins",
+						"args": {
+							"skin_name": "Tails"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 7,
@@ -79,7 +209,38 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsBonusRound"
+							},
+							{
+								"rule": "IsMap",
+								"args": {
+									"map_name": "RR_TINKERERSARENA"
+								}
+							},
+							{
+								"rule": "FinishAllPrisons"
+							},
+							{
+								"rule": "GachabomMiser"
+							}
+						]
+					},
+					{
+						"rule": "CharacterWins",
+						"args": {
+							"skin_name": "Tails"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 8,
@@ -90,7 +251,30 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_EMERALDCOAST"
+						}
+					},
+					{
+						"rule": "FinishCool"
+					},
+					{
+						"rule": "WetPlayer",
+						"args": {
+							"wet_level": "Standard"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 9,
@@ -102,7 +286,14 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "MapDestroyObjects",
+				"args": {
+					"map_name": "RR_JOYPOLIS",
+					"objects_label": "tables & chairs"
+				}
+			}
 		},
 		{
 			"id": 10,
@@ -113,7 +304,26 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "Emblem",
+						"args": {
+							"emblem_id": 1283,
+							"access_map_name": "rr_blizzardpeaks",
+							"access_items": ["Time Attack Mode"]
+						}
+					},
+					{
+						"rule": "CharacterWins",
+						"args": {
+							"skin_name": "Silver"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 11,
@@ -124,7 +334,29 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "LandmineDunk"
+							},
+							{
+								"rule": "ReturnMarkToSender"
+							}
+						]
+					},
+					{
+						"rule": "CharacterWins",
+						"args": {
+							"skin_name": "Heavy"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 12,
@@ -136,7 +368,21 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "MapVisited",
+						"args": {
+							"map_name": "RR_AQUATUNNEL"
+						}
+					},
+					{
+						"rule": "Addon"
+					}
+				]
+			}
 		},
 		{
 			"id": 13,
@@ -147,7 +393,44 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "IsMap",
+								"args": {
+									"map_name": "RR_DESERTPALACE"
+								}
+							},
+							{
+								"rule": "IsCharacter",
+								"args": {
+									"skin_name": "Eggman"
+								}
+							},
+							{
+								"rule": "FinishGrade",
+								"args": {
+									"grade": "A"
+								}
+							}
+						]
+					},
+					{
+						"rule": "CharacterWins",
+						"args": {
+							"skin_name": "Motobug"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 14,
@@ -158,7 +441,35 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "PodiumCup"
+							},
+							{
+								"rule": "IsFollower",
+								"args": {
+									"follower_name": "Chao Egg"
+								}
+							}
+						]
+					},
+					{
+						"rule": "MapMysticMelody",
+						"args": {
+							"map_name": "RR_CITYESCAPE"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 15,
@@ -169,7 +480,41 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsSealedStar"
+							},
+							{
+								"rule": "IsCharacter",
+								"args": {
+									"skin_name": "Sonic"
+								}
+							},
+							{
+								"rule": "SmashUFO"
+							},
+							{
+								"rule": "TargetAttackMethod",
+								"args": {
+									"attack_method": "Boost"
+								}
+							}
+						]
+					},
+					{
+						"rule": "CharacterWins",
+						"args": {
+							"skin_name": "Espio"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 16,
@@ -180,7 +525,26 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "Emblem",
+						"args": {
+							"emblem_id": 303,
+							"access_map_name": "rr_isolatedisland",
+							"access_items": ["Time Attack Mode"]
+						}
+					},
+					{
+						"rule": "CharacterWins",
+						"args": {
+							"skin_name": "Espio"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 17,
@@ -192,7 +556,24 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsBonusRound"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_NEONRESORT"
+						}
+					},
+					{
+						"rule": "FinishAllPrisons"
+					}
+				]
+			}
 		},
 		{
 			"id": 18,
@@ -203,7 +584,24 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsBonusRound"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_TREERING"
+						}
+					},
+					{
+						"rule": "FinishAllPrisons"
+					}
+				]
+			}
 		},
 		{
 			"id": 19,
@@ -214,7 +612,33 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_LEAFSTORM"
+						}
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Blaze"
+						}
+					},
+					{
+						"rule": "FinishPlaceExact",
+						"args": {
+							"placement": 1
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 20,
@@ -226,7 +650,27 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_AZUREAXIOM"
+						}
+					},
+					{
+						"rule": "FinishPlaceExact",
+						"args": {
+							"placement": 1
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 21,
@@ -237,7 +681,24 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Knuckles"
+						}
+					},
+					{
+						"rule": "MakeRetire",
+						"args": {
+							"skin_name": "Eggrobo"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 22,
@@ -248,7 +709,24 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsBonusRound"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_TAILSLAB"
+						}
+					},
+					{
+						"rule": "FinishAllPrisons"
+					}
+				]
+			}
 		},
 		{
 			"id": 23,
@@ -259,7 +737,21 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "WhipHyuu"
+					},
+					{
+						"rule": "CharacterWins",
+						"args": {
+							"skin_name": "Charmy"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 24,
@@ -270,7 +762,21 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "NoContest"
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Motobug"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 25,
@@ -282,7 +788,14 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "UnlockPercent",
+				"args": {
+					"group": "Spray Cans",
+					"percent": 75
+				}
+			}
 		},
 		{
 			"id": 26,
@@ -294,7 +807,26 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "Emblem",
+						"args": {
+							"emblem_id": 212,
+							"access_map_name": "rr_sundaedrive",
+							"access_items": ["Time Attack Mode"]
+						}
+					},
+					{
+						"rule": "HasAll",
+						"args": {
+							"item_names": ["Driver: Bomb", "Driver: Heavy"]
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 27,
@@ -306,7 +838,13 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "MapMysticMelody",
+				"args": {
+					"map_name": "RR_NORTHERNDISTRICT"
+				}
+			}
 		},
 		{
 			"id": 28,
@@ -317,7 +855,26 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "Emblem",
+						"args": {
+							"emblem_id": 1703,
+							"access_map_name": "rr_electraclacker",
+							"access_items": ["Time Attack Mode"]
+						}
+					},
+					{
+						"rule": "CharacterWins",
+						"args": {
+							"skin_name": "Bomb"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 29,
@@ -329,7 +886,14 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "UnlockPercent",
+				"args": {
+					"group": "Drivers",
+					"percent": 50
+				}
+			}
 		},
 		{
 			"id": 30,
@@ -340,7 +904,40 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsBonusRound"
+							},
+							{
+								"rule": "IsMap",
+								"args": {
+									"map_name": "RR_DEATHEGGSEYE"
+								}
+							},
+							{
+								"rule": "FinishTime",
+								"args": {
+									"seconds": 64
+								}
+							}
+						]
+					},
+					{
+						"rule": "Emblem",
+						"args": {
+							"emblem_id": 1862,
+							"access_map_name": "rr_deatheggseye",
+							"access_items": ["Prison Break Mode"]
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 31,
@@ -352,7 +949,32 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsMap",
+								"args": {
+									"map_name": "RR_SRB2FROZENNIGHT"
+								}
+							},
+							{
+								"rule": "Trigger",
+								"args": {
+									"trigger": 1
+								}
+							}
+						]
+					},
+					{
+						"rule": "Crash"
+					}
+				]
+			}
 		},
 		{
 			"id": 32,
@@ -363,7 +985,27 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_SKYBABYLON"
+						}
+					},
+					{
+						"rule": "FallOff",
+						"args": {
+							"requirement": false
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 34,
@@ -375,7 +1017,13 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "TotalRings",
+				"args": {
+					"count": 9999
+				}
+			}
 		},
 		{
 			"id": 35,
@@ -386,7 +1034,13 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "MapMysticMelody",
+				"args": {
+					"map_name": "RR_LOSTCOLONY"
+				}
+			}
 		},
 		{
 			"id": 36,
@@ -397,7 +1051,39 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_SKYSANCTUARY"
+						}
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Knuckles"
+						}
+					},
+					{
+						"rule": "FinishPlaceExact",
+						"args": {
+							"placement": 1
+						}
+					},
+					{
+						"rule": "IsDifficulty",
+						"args": {
+							"difficulty": "Hard"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 37,
@@ -408,7 +1094,35 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "IsCharacter",
+								"args": {
+									"skin_name": "TailsDoll"
+								}
+							},
+							{
+								"rule": "FinishPerfect"
+							}
+						]
+					},
+					{
+						"rule": "CharacterWins",
+						"args": {
+							"skin_name": "MetalSonic"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 38,
@@ -420,7 +1134,13 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "MapMysticMelody",
+				"args": {
+					"map_name": "RR_AVANTGARDEN"
+				}
+			}
 		},
 		{
 			"id": 39,
@@ -432,7 +1152,24 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "SmashUFO"
+					},
+					{
+						"rule": "TargetAttackMethod",
+						"args": {
+							"attack_method": "Jawz"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 40,
@@ -444,7 +1181,27 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_KODACHROMEVOID"
+						}
+					},
+					{
+						"rule": "SPBNeuter"
+					},
+					{
+						"rule": "FinishGrade",
+						"args": {
+							"grade": "A"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 41,
@@ -456,7 +1213,27 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_LASVEGAS"
+						}
+					},
+					{
+						"rule": "FinishPlace",
+						"args": {
+							"placement": 4
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 42,
@@ -467,7 +1244,38 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "IsCharacter",
+								"args": {
+									"skin_name": "Mighty"
+								}
+							},
+							{
+								"rule": "PodiumCup",
+								"args": {
+									"grade": "A"
+								}
+							}
+						]
+					},
+					{
+						"rule": "CharacterWins",
+						"args": {
+							"skin_name": "Mighty"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 43,
@@ -478,7 +1286,13 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "MapVisited",
+				"args": {
+					"map_name": "RR_HIDDENPALACE"
+				}
+			}
 		},
 		{
 			"id": 44,
@@ -489,7 +1303,38 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsPrisonBreak"
+							},
+							{
+								"rule": "IsMap",
+								"args": {
+									"map_name": "RR_SECURITYHALL"
+								}
+							},
+							{
+								"rule": "FinishTimeExact",
+								"args": {
+									"ticks": 10500
+								}
+							}
+						]
+					},
+					{
+						"rule": "CharacterWins",
+						"args": {
+							"skin_name": "Knuckles"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 45,
@@ -501,7 +1346,27 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_HANAGUMIHALL"
+						}
+					},
+					{
+						"rule": "FinishPlace",
+						"args": {
+							"placement": 3
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 46,
@@ -512,7 +1377,44 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsGrandPrix"
+							},
+							{
+								"rule": "IsMap",
+								"args": {
+									"map_name": "RR_LOSTCOLONY"
+								}
+							},
+							{
+								"rule": "FallOff",
+								"args": {
+									"requirement": true
+								}
+							},
+							{
+								"rule": "FinishPlaceExact",
+								"args": {
+									"placement": 1
+								}
+							}
+						]
+					},
+					{
+						"rule": "CharacterWins",
+						"args": {
+							"skin_name": "Sonic"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 47,
@@ -523,7 +1425,35 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "And",
+						"children": [
+							{
+								"rule": "IsMap",
+								"args": {
+									"map_name": "RR_MEGACOLLISIONCHAOS"
+								}
+							},
+							{
+								"rule": "FinishTime",
+								"args": {
+									"ticks": 7455
+								}
+							}
+						]
+					},
+					{
+						"rule": "CharacterWins",
+						"args": {
+							"skin_name": "Blaze"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 48,
@@ -534,7 +1464,13 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "MapMysticMelody",
+				"args": {
+					"map_name": "RR_EMERALDHILL"
+				}
+			}
 		},
 		{
 			"id": 49,
@@ -545,7 +1481,13 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "MapMysticMelody",
+				"args": {
+					"map_name": "RR_REGALRUIN"
+				}
+			}
 		},
 		{
 			"id": 50,
@@ -556,7 +1498,24 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "Or",
+				"children": [
+					{
+						"rule": "MapMysticMelody",
+						"args": {
+							"map_name": "RR_COASTALTEMPLE"
+						}
+					},
+					{
+						"rule": "CharacterWins",
+						"args": {
+							"skin_name": "Chaos"
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 51,
@@ -568,7 +1527,30 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_DARKFORTRESS"
+						}
+					},
+					{
+						"rule": "FallOff",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FinishCool"
+					}
+				]
+			}
 		},
 		{
 			"id": 52,
@@ -579,7 +1561,33 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_WITHERINGCHATEAU"
+						}
+					},
+					{
+						"rule": "TouchOffroad",
+						"args": {
+							"requirement": false
+						}
+					},
+					{
+						"rule": "FinishPlaceExact",
+						"args": {
+							"placement": 1
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 53,
@@ -591,7 +1599,13 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "MapMysticMelody",
+				"args": {
+					"map_name": "RR_DARKVILECASTLE2"
+				}
+			}
 		},
 		{
 			"id": 54,
@@ -602,7 +1616,13 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "MapMysticMelody",
+				"args": {
+					"map_name": "RR_HIDDENPALACE"
+				}
+			}
 		},
 		{
 			"id": 55,
@@ -614,7 +1634,29 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "Has",
+						"args": {
+							"item_name": "Driver: Mail"
+						}
+					},
+					{
+						"rule": "RtRPassword"
+					},
+					{
+						"rule": "Emblem",
+						"args": {
+							"emblem_id": 6,
+							"access_map_name": "rr_sunbeamparadisecontrols",
+							"access_items": []
+						}
+					}
+				]
+			}
 		},
 		{
 			"id": 56,
@@ -626,7 +1668,45 @@
 			"tags": [
 				"Challenges",
 				"Drivers"
-			]
+			],
+			"logic": {
+				"rule": "And",
+				"children": [
+					{
+						"rule": "IsGrandPrix"
+					},
+					{
+						"rule": "IsMap",
+						"args": {
+							"map_name": "RR_TRAPTOWER"
+						}
+					},
+					{
+						"rule": "IsCharacter",
+						"args": {
+							"skin_name": "Headdy"
+						}
+					},
+					{
+						"rule": "FinishPlaceExact",
+						"args": {
+							"placement": 1
+						}
+					},
+					{
+						"rule": "FinishGrade",
+						"args": {
+							"grade": "A"
+						}
+					},
+					{
+						"rule": "IsDifficulty",
+						"args": {
+							"difficulty": "Hard"
+						}
+					}
+				]
+			}
 		}
 	],
 	"items": [
@@ -639,7 +1719,8 @@
 			"class": "useful",
 			"tags": [
 				"Drivers",
-				"Engine Class F"
+				"Engine Class F",
+				"Guest Drivers"
 			]
 		},
 		{
@@ -651,7 +1732,8 @@
 			"class": "useful",
 			"tags": [
 				"Drivers",
-				"Engine Class H"
+				"Engine Class H",
+				"Guest Drivers"
 			]
 		},
 		{
@@ -663,7 +1745,8 @@
 			"class": "useful",
 			"tags": [
 				"Drivers",
-				"Engine Class D"
+				"Engine Class D",
+				"Guest Drivers"
 			]
 		},
 		{
@@ -675,7 +1758,8 @@
 			"class": "useful",
 			"tags": [
 				"Drivers",
-				"Engine Class F"
+				"Engine Class F",
+				"Guest Drivers"
 			]
 		},
 		{
@@ -735,7 +1819,8 @@
 			"class": "useful",
 			"tags": [
 				"Drivers",
-				"Engine Class D"
+				"Engine Class D",
+				"Guest Drivers"
 			]
 		},
 		{
@@ -771,7 +1856,8 @@
 			"class": "useful",
 			"tags": [
 				"Drivers",
-				"Engine Class B"
+				"Engine Class B",
+				"Guest Drivers"
 			]
 		},
 		{
@@ -831,7 +1917,8 @@
 			"class": "useful",
 			"tags": [
 				"Drivers",
-				"Engine Class B"
+				"Engine Class B",
+				"Guest Drivers"
 			]
 		},
 		{
@@ -867,7 +1954,8 @@
 			"class": "useful",
 			"tags": [
 				"Drivers",
-				"Engine Class G"
+				"Engine Class G",
+				"Guest Drivers"
 			]
 		},
 		{
@@ -927,7 +2015,8 @@
 			"class": "useful",
 			"tags": [
 				"Drivers",
-				"Engine Class E"
+				"Engine Class E",
+				"Guest Drivers"
 			]
 		},
 		{
@@ -951,7 +2040,8 @@
 			"class": "useful",
 			"tags": [
 				"Drivers",
-				"Engine Class A"
+				"Engine Class A",
+				"Guest Drivers"
 			]
 		},
 		{
@@ -999,7 +2089,8 @@
 			"class": "useful",
 			"tags": [
 				"Drivers",
-				"Engine Class B"
+				"Engine Class B",
+				"Guest Drivers"
 			]
 		},
 		{
@@ -1023,7 +2114,8 @@
 			"class": "useful",
 			"tags": [
 				"Drivers",
-				"Engine Class F"
+				"Engine Class F",
+				"Guest Drivers"
 			]
 		},
 		{
@@ -1071,7 +2163,8 @@
 			"class": "useful",
 			"tags": [
 				"Drivers",
-				"Engine Class A"
+				"Engine Class A",
+				"Guest Drivers"
 			]
 		},
 		{
@@ -1083,7 +2176,8 @@
 			"class": "useful",
 			"tags": [
 				"Drivers",
-				"Engine Class F"
+				"Engine Class F",
+				"Guest Drivers"
 			]
 		},
 		{
@@ -1095,7 +2189,8 @@
 			"class": "useful",
 			"tags": [
 				"Drivers",
-				"Engine Class D"
+				"Engine Class D",
+				"Guest Drivers"
 			]
 		},
 		{
@@ -1107,7 +2202,8 @@
 			"class": "useful",
 			"tags": [
 				"Drivers",
-				"Engine Class C"
+				"Engine Class C",
+				"Guest Drivers"
 			]
 		},
 		{
@@ -1155,7 +2251,8 @@
 			"class": "useful",
 			"tags": [
 				"Drivers",
-				"Engine Class E"
+				"Engine Class E",
+				"Guest Drivers"
 			]
 		},
 		{
@@ -1227,7 +2324,8 @@
 			"class": "useful",
 			"tags": [
 				"Drivers",
-				"Engine Class I"
+				"Engine Class I",
+				"Guest Drivers"
 			]
 		},
 		{
@@ -1251,7 +2349,8 @@
 			"class": "useful",
 			"tags": [
 				"Drivers",
-				"Engine Class H"
+				"Engine Class H",
+				"Guest Drivers"
 			]
 		},
 		{
@@ -1287,7 +2386,8 @@
 			"class": "useful",
 			"tags": [
 				"Drivers",
-				"Engine Class E"
+				"Engine Class E",
+				"Guest Drivers"
 			]
 		}
 	]

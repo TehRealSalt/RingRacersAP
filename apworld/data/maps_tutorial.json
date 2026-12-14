@@ -55,7 +55,12 @@
 			"id": 9000,
 			"name": "Sunbeam Paradise: Rings - Spray Can",
 			"label": "Rings Tutorial: Spray Can",
-			"spray_can_map": "rr_sunbeamparadiserings",
+			"logic": {
+				"rule": "MapSprayCan",
+				"args": {
+					"map_name": "rr_sunbeamparadiserings"
+				}
+			},
 			"tags": [
 				"Spray Cans"
 			]

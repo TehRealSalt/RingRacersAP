@@ -26,7 +26,9 @@
 #ifdef __cplusplus
 #include "core/hash_map.hpp"
 #include "core/json.hpp"
-#endif
+
+#include "ap_rules.hpp"
+#endif // __cplusplus
 
 #define AP_CLASSIFICATION_FILLER (0b000)
 #define AP_CLASSIFICATION_PROGRESSION (0b001)
@@ -62,11 +64,14 @@ private:
 	int _hint_check_prog = AP_SCOUT_HINT_NONE;
 	boolean _scouted = false;
 	int _hinted = RRAP_HINTED_NONE;
+	boolean _big_tile = false;
 
 	UINT16 _condition_set_id = 0;
 	UINT8 _prison_cd_count = 0;
 	INT32 _spray_can_map_id = 0;
-	boolean _big_tile = false;
+
+	boolean _achieved = false;
+	boolean _possible = false;
 
 	srb2::String _label;
 	srb2::String _display_item_label;
@@ -74,6 +79,8 @@ private:
 	UINT8 _display_item_class = AP_CLASSIFICATION_FILLER;
 	boolean _display_item_offworld = false;
 	INT64 _display_item_id = 0;
+
+	std::unique_ptr<rrap::Rule> _rule;
 
 public:
 	rrap_location_t() = default;
@@ -99,6 +106,13 @@ public:
 	UINT8 display_item_class() const { return _display_item_class; }
 	boolean display_item_offworld() const { return _display_item_offworld; }
 	INT64 display_item_id() const { return _display_item_id; }
+
+	boolean achieved() const { return _achieved; }
+	boolean possible() const { return _possible; }
+
+	srb2::String describe() const;
+
+	boolean update_achieved(player_t *player);
 
 	void update_available();
 	void update_scout_queue(int status);
@@ -174,29 +188,6 @@ public:
 		_checked = false;
 		_check_pending = false;
 	}
-
-	boolean achieved() const
-	{
-		UINT8 prison_cds = prison_cd_count();
-		if (prison_cds > 0)
-		{
-			return (gamedata->numprisoneggpickups >= prison_cds);
-		}
-
-		INT32 spray_can_map = spray_can_map_id();
-		if (spray_can_map > 0)
-		{
-			return mapheaderinfo[spray_can_map - 1]->records.spraycan;
-		}
-
-		UINT16 condition_set = condition_set_id();
-		if (condition_set > 0)
-		{
-			return M_Achieved(condition_set - 1);
-		}
-
-		return false;
-	}
 };
 
 class rrap_item_t
@@ -204,6 +195,7 @@ class rrap_item_t
 private:
 	INT64 _id;
 	srb2::String _name;
+	srb2::Vector<srb2::String> _tags;
 	UINT32 _received;
 
 	srb2::Vector<INT64> _progressive_children;
@@ -246,6 +238,8 @@ public:
 	srb2::String display_icon(bool recurse = false) const;
 	UINT16 display_color(bool recurse = false) const;
 
+	bool has_tag(srb2::String tag) const;
+
 	void receive()
 	{
 		_received += 1;
@@ -282,7 +276,11 @@ extern "C" {
 extern boolean g_ap_started;
 
 rrap_location_t *RRAP_GetLocation(INT64 location_id);
+rrap_location_t *RRAP_GetLocationByName(const char *location_name);
+
 rrap_item_t *RRAP_GetItem(INT64 item_id);
+rrap_item_t *RRAP_GetItemByName(const char *item_name);
+
 void RRAP_LoadArchipelagoJSON(void);
 
 UINT16 RRAP_ItemClassToSkinColor(UINT8 item_class);
@@ -291,7 +289,9 @@ UINT8 RRAP_ItemClassToStars(UINT8 item_class);
 
 boolean RRAP_LocationAvailable(rrap_location_t *location);
 boolean RRAP_LocationAchieved(rrap_location_t *location);
+boolean RRAP_LocationPossible(rrap_location_t *location);
 char *RRAP_LocationLabel(rrap_location_t *location);
+char *RRAP_LocationDescription(rrap_location_t *location);
 UINT16 RRAP_LocationConditionSet(rrap_location_t *location);
 UINT8 RRAP_LocationPrisonCDCount(rrap_location_t *location);
 INT32 RRAP_LocationSprayCanMapID(rrap_location_t *location);
@@ -327,7 +327,7 @@ UINT16 RRAP_ItemDisplayColor(rrap_item_t *item);
 void RRAP_PopulateChallengeGrid(void);
 void RRAP_SanitiseChallengeGrid(void);
 
-UINT32 RRAP_CapCharacterWins(UINT32 input);
+UINT8 RRAP_GetCharacterWinsCount(void);
 boolean RRAP_SimplifyMapAccess(void);
 
 UINT16 RRAP_ChaoKeyCount(void);
@@ -337,12 +337,14 @@ boolean RRAP_Scouting(void);
 INT64 RRAP_SendRandomHints(INT32 num_hints);
 
 boolean RRAP_TestGoal(void);
+boolean RRAP_UpdateAchievedLocations(player_t *player);
 int RRAP_TestLocations(void);
 boolean RRAP_TryGoalSend(void);
 INT64 RRAP_GetNextCheckedLocation(boolean canskipchaokeys);
 void RRAP_ChallengesMenuCountPercent(void);
 INT64 RRAP_ChallengesMenuRandomFocus(INT32 level);
-void RRAP_CountItems(INT32 filter, INT64 *total, INT64 *count);
+void RRAP_CountItemsByType(INT32 filter, INT64 *total, INT64 *count);
+void RRAP_CountItemsByTag(const char *tag_c_str, INT64 *total, INT64 *count);
 
 void RRAP_LevelChanged(void);
 void RRAP_PrisonEggCDMissed(void);
@@ -355,6 +357,9 @@ void RRAP_Say(const char *msg);
 void RRAP_ConnectFromMenu(int32_t choice);
 
 void D_RegisterArchipelagoCommands();
+
+void RRAP_SetRtRPassword();
+boolean RRAP_GetRtRPassword();
 
 #ifdef __cplusplus
 } // extern "C"

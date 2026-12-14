@@ -99,6 +99,6 @@ def connect_regions(world: APQuestWorld) -> None:
     adventure_example_region = world.get_region("Adventure Example")
     espresso_lane_region.connect(adventure_example_region, "Espresso Lane to Adventure Example")
 
-    virutal_highway_region = world.get_region("Virtual Highway")
+    virtual_highway_region = world.get_region("Virtual Highway")
     route_1980_region = world.get_region("Route 1980")
-    virutal_highway_region.connect(route_1980_region, "Virtual Highway to Route 1980")
+    virtual_highway_region.connect(route_1980_region, "Virtual Highway to Route 1980")
