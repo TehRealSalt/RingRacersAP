@@ -148,6 +148,10 @@ if(RRAP_BUILD_APWORLD)
 
 	git_latest_tag(RRAP_TAG)
 
+	# archipelago.json does not accept tags yet
+	# Read here: https://github.com/ArchipelagoMW/Archipelago/issues/5585
+	string(REGEX MATCH "^[0-9]+\\.[0-9]+\\.[0-9]+" RRAP_TAG_STRIPPED "${RRAP_TAG}")
+
 	file(GLOB_RECURSE APWORLD_FILES
 		CONFIGURE_DEPENDS
 		LIST_DIRECTORIES true
