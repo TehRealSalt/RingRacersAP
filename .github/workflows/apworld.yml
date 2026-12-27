@@ -6,7 +6,7 @@ on:
 jobs:
   build-apworld:
     name: APWorld
-    runs-on: dogbox
+    runs-on: ubuntu-latest
     defaults:
       run:
         shell: bash
@@ -19,6 +19,11 @@ jobs:
         with:
           fetch-depth: 0
           fetch-tags: true
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
 
       - name: Setup Archipelago
         run: |
@@ -35,8 +40,8 @@ jobs:
       - name: Build
         run: cmake --build build --target rrap_apworld
 
-      - name: Upload APWorld
-        uses: https://data.forgejo.org/forgejo/upload-artifact@v4
+      - name: Upload
+        uses: actions/upload-artifact@v6
         with:
           name: APWorld
           path: |

@@ -16,7 +16,7 @@ Ring Racers' source code is available to users under the GNU General Public Lice
 
 # Guide
 
-See here for a guide on how to install and use: [Dr. Robotnik's Ring Racers Randomizer Setup Guide](https://codeberg.org/TehRealSalt/RingRacersAP/src/branch/master/apworld/docs/setup_en.md)
+See here for a guide on how to install and use: [Dr. Robotnik's Ring Racers Randomizer Setup Guide](https://github.com/TehRealSalt/RingRacersAP/src/branch/trunk/apworld/docs/setup_en.md)
 
 ## Links
 
@@ -84,6 +84,6 @@ If you had to set up a specific Python version and Ring Racers AP isn't able to 
 
 ## Contributing
 
-I (TehRealSalt) am happy to welcome any external contributions! If you are planning on making a large feature you intend to contribute to the project, consider [opening an issue](https://codeberg.org/TehRealSalt/RingRacersAP/issues) so that we may discuss any finer details.
+I (TehRealSalt) am happy to welcome any external contributions! If you are planning on making a large feature you intend to contribute to the project, consider [opening an issue](https://github.com/TehRealSalt/RingRacersAP/issues) so that we may discuss any finer details.
 
 All contributions must be made available under the GPL General Public License version 2.0, or public domain. Integrations for third party code must be made to code which is compatibly licensed.
