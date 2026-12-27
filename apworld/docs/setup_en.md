@@ -3,8 +3,8 @@
 ## Expected software
 
 - [Archipelago](https://github.com/ArchipelagoMW/Archipelago/releases/latest)
-- [ringracers.apworld](https://codeberg.org/TehRealSalt/RingRacersAP/releases)
-- [Ring Racers AP client](https://codeberg.org/TehRealSalt/RingRacersAP/releases)
+- [ringracers.apworld](https://github.com/TehRealSalt/RingRacersAP/releases/latest)
+- [Ring Racers AP client](https://github.com/TehRealSalt/RingRacersAP/releases/latest)
 
 ## Getting started
 
@@ -30,7 +30,7 @@ There's a handful of ways to do this:
     4. Click "Export Options" to save it.
 2. Any text editor
     1. Get a copy of the `Dr. Robotnik's Ring Racers.yaml` template file.
-        - [Simply download it from the same place you got Ring Racers AP from](https://codeberg.org/TehRealSalt/RingRacersAP/releases)
+        - [Simply download it from the same place you got Ring Racers AP from](https://github.com/TehRealSalt/RingRacersAP/releases/latest)
         - In the Archipelago Launcher, search for "Generate Template Options" and open it. This should open a folder with the template file newly generated.
     2. Edit with any text editor to set your preferred options.
     3. Save a copy of it.
@@ -68,7 +68,7 @@ Once the room is up, all you need to do left is to connect and start playing.
 1. Set up [Flatpak](https://flatpak.org/setup/) for your system, if you haven't already.
 2. Download `ringracers.flatpak`.
 3. In your terminal, enter `flatpak install --user [path to ringracers.flatpak]`.
-4. Run it as you would any other application installed to your system, or by entering `flatpak run page.codeberg.TehRealSalt.RingRacersAP` into your terminal.
+4. Run it as you would any other application installed to your system, or by entering `flatpak run io.github.TehRealSalt.RingRacersAP` into your terminal.
 
 ### Connect to a room
 

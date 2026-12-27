@@ -1,4 +1,4 @@
-id: page.codeberg.TehRealSalt.RingRacersAP
+id: io.github.TehRealSalt.RingRacersAP
 runtime: org.freedesktop.Platform
 runtime-version: '25.08'
 sdk: org.freedesktop.Sdk
@@ -26,9 +26,9 @@ modules:
       - type: dir
         path: ../
       - type: file
-        path: page.codeberg.TehRealSalt.RingRacersAP.desktop
+        path: io.github.TehRealSalt.RingRacersAP.desktop
       - type: file
-        path: page.codeberg.TehRealSalt.RingRacersAP.64.png
+        path: io.github.TehRealSalt.RingRacersAP.64.png
     config-opts:
       - -DSRB2_SDL2_EXE_NAME=ringracers-ap
       - -DSRB2_CONFIG_DEV_BUILD=OFF
@@ -40,9 +40,9 @@ modules:
       - -DCMAKE_CXX_FLAGS=-O3 -g -DNDEBUG -DWITH_FLATPAK
     post-install:
       - mkdir -p ${FLATPAK_DEST}/share/applications
-      - install -Dm644 ../page.codeberg.TehRealSalt.RingRacersAP.desktop ${FLATPAK_DEST}/share/applications/page.codeberg.TehRealSalt.RingRacersAP.desktop
+      - install -Dm644 ../io.github.TehRealSalt.RingRacersAP.desktop ${FLATPAK_DEST}/share/applications/io.github.TehRealSalt.RingRacersAP.desktop
       - mkdir -p ${FLATPAK_DEST}/share/icons/hicolor/64x64/apps
-      - install -Dm644 ../page.codeberg.TehRealSalt.RingRacersAP.64.png ${FLATPAK_DEST}/share/icons/hicolor/64x64/apps/page.codeberg.TehRealSalt.RingRacersAP.png
+      - install -Dm644 ../io.github.TehRealSalt.RingRacersAP.64.png ${FLATPAK_DEST}/share/icons/hicolor/64x64/apps/io.github.TehRealSalt.RingRacersAP.png
 
   - name: ringracers-assets
     buildsystem: simple
