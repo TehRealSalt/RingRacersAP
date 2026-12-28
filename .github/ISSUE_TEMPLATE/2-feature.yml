@@ -1,0 +1,29 @@
+name: Feature suggestion
+description: Request for a new feature to be added.
+type: feature
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Describe what made you want this feature.
+      placeholder: Things always being in the same spot is boring.
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: Suggestion
+      description: Describe what your feature suggestion is.
+      placeholder: Please add a "Thingsanity" option that randomizes the things!
+    validations:
+      required: true
+
+  - type: upload
+    id: artifacts
+    attributes:
+      label: Additional files
+      description: Upload any extra files that help demonstrate your suggestion. (Mock-ups, etc.)
+    validations:
+      required: false
