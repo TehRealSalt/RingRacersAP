@@ -1,0 +1,59 @@
+name: Bug report
+description: Report issues or unexpected behavior.
+type: bug
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Ring Racers AP version
+      description: I can take either the release version, or a commit hash.
+      placeholder: 1.0.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: What operating system are you using?
+      description: If your OS is not present in this list, then your setup is unsupported. (You are free to submit your issue anyways, but it may have lower priority.)
+      options:
+        - Windows
+        - Linux (Flatpak)
+    validations:
+      required: false
+
+  - type: textarea
+    id: describe-current
+    attributes:
+      label: Current behavior
+      description: Describe the problem you are currently experiencing.
+      placeholder: An error message appears when I run thing.
+    validations:
+      required: true
+
+  - type: textarea
+    id: describe-expected
+    attributes:
+      label: Expected behavior
+      description: Describe what you expect to happen instead.
+      placeholder: I should run thing without an error message appearing.
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+      description: What steps do I need to take to replicate the problem? (If this was a one-time occurance, feel free to leave blank.)
+      placeholder: |
+        1. Run thing
+        2. Error message appears
+    validations:
+      required: false
+
+  - type: upload
+    id: artifacts
+    attributes:
+      label: Additional files
+      description: Upload any extra files that help demonstrate your problem. (Configs, profiles, saves, logs, crash dumps, screenshots, test WADs, etc.)
+    validations:
+      required: false
